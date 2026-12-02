@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>加班時數計算</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        :root, [data-theme="purple"] {
+            --primary: #9333ea; --primary-hover: #7e22ce; --primary-rgb: 147, 51, 234;
+            --bg: #faf5ff; --card: #ffffff; --text: #4c1d95; --text-dark: #581c87; --title-color: #6b21a8;
+            --panel-bg: #f3e8ff; --border-light: #f3e8ff; --border-mid: #e9d5ff; --border-dash: #d8b4fe;
+            --memo-bg: #fcfaff; --card-bg: #faf5ff; --weekend-bg: #faf5ff; --weekend-text: #7e22ce;
+            --warning-bg: #fdf4ff; --warning-border: #f5d0fe; --warning-text: #86198f;
+            --badge-done-bg: #f3e8ff; --badge-done-text: #581c87; --badge-plan-bg: #e9d5ff; --badge-plan-text: #4c1d95;
+            --badge-max-bg: #fae8ff; --badge-max-text: #86198f; --off-bg: #f3e8ff; --off-text: #6b21a8;
+            --off-ot-bg: #fae8ff; --off-ot-text: #86198f; --off-ot-border: #f0abfc;
+            --partial-bg: #eff6ff; --partial-text: #1e40af; --partial-border: #bfdbfe; --partial-focus: #2563eb;
+            --partial-badge-bg: #dbeafe; --partial-badge-text: #1e40af;
+            --early-off-bg: #dbeafe; --early-off-text: #1d4ed8; --early-off-border: #bfdbfe;
+        }
+        [data-theme="yellow"] {
+            --primary: #f59e0b; --primary-hover: #d97706; --primary-rgb: 245, 158, 11;
+            --bg: #fffbeb; --card: #ffffff; --text: #78350f; --text-dark: #92400e; --title-color: #b45309;
+            --panel-bg: #fef3c7; --border-light: #fef3c7; --border-mid: #fde68a; --border-dash: #fcd34d;
+            --memo-bg: #fffdf5; --card-bg: #fffbeb; --weekend-bg: #fff7ed; --weekend-text: #c2410c;
+            --warning-bg: #fff7ed; --warning-border: #ffedd5; --warning-text: #c2410c;
+            --badge-done-bg: #fef3c7; --badge-done-text: #92400e; --badge-plan-bg: #fde68a; --badge-plan-text: #78350f;
+            --badge-max-bg: #ffedd5; --badge-max-text: #9a3412; --off-bg: #fef3c7; --off-text: #b45309;
+            --off-ot-bg: #ffedd5; --off-ot-text: #c2410c; --off-ot-border: #fed7aa;
+        }
+        [data-theme="blue"] {
+            --primary: #0284c7; --primary-hover: #0369a1; --primary-rgb: 2, 132, 199;
+            --bg: #f0f9ff; --card: #ffffff; --text: #0c4a6e; --text-dark: #075985; --title-color: #0369a1;
+            --panel-bg: #e0f2fe; --border-light: #e0f2fe; --border-mid: #bae6fd; --border-dash: #7dd3fc;
+            --memo-bg: #f8fcff; --card-bg: #f0f9ff; --weekend-bg: #f0f9ff; --weekend-text: #0284c7;
+            --warning-bg: #ecfeff; --warning-border: #a5f3fc; --warning-text: #0e7490;
+            --badge-done-bg: #e0f2fe; --badge-done-text: #075985; --badge-plan-bg: #bae6fd; --badge-plan-text: #0c4a6e;
+            --badge-max-bg: #cffafe; --badge-max-text: #155e75; --off-bg: #e0f2fe; --off-text: #0369a1;
+            --off-ot-bg: #cffafe; --off-ot-text: #0e7490; --off-ot-border: #67e8f9;
+            --partial-bg: #f3e8ff; --partial-text: #581c87; --partial-border: #d8b4fe; --partial-focus: #9333ea;
+            --partial-badge-bg: #e9d5ff; --partial-badge-text: #581c87;
+            --early-off-bg: #e9d5ff; --early-off-text: #6b21a8; --early-off-border: #d8b4fe;
+        }
+        [data-theme="green"] {
+            --primary: #059669; --primary-hover: #047857; --primary-rgb: 5, 150, 105;
+            --bg: #ecfdf5; --card: #ffffff; --text: #064e3b; --text-dark: #065f46; --title-color: #047857;
+            --panel-bg: #d1fae5; --border-light: #d1fae5; --border-mid: #a7f3d0; --border-dash: #6ee7b7;
+            --memo-bg: #f6fef9; --card-bg: #ecfdf5; --weekend-bg: #ecfdf5; --weekend-text: #059669;
+            --warning-bg: #f0fdf4; --warning-border: #bbf7d0; --warning-text: #15803d;
+            --badge-done-bg: #d1fae5; --badge-done-text: #065f46; --badge-plan-bg: #a7f3d0; --badge-plan-text: #064e3b;
+            --badge-max-bg: #dcfce7; --badge-max-text: #166534; --off-bg: #d1fae5; --off-text: #047857;
+            --off-ot-bg: #dcfce7; --off-ot-text: #15803d; --off-ot-border: #86efac;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px; letter-spacing: 0.3px; }
+        .container { width: 100%; background: var(--card); padding: 24px 26px; border-radius: 22px; box-shadow: 0 10px 25px -5px rgba(var(--primary-rgb), 0.15); border: 2px solid var(--border-light); }
+        .top-header-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+        .top-header-spacer { flex: 1; min-width: 160px; }
+        h1 { font-size: 1.65rem; margin: 0; text-align: center; color: var(--title-color); letter-spacing: 1px; }
+        .theme-switcher { flex: 1; min-width: 160px; display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+        .theme-label { font-size: 0.85rem; font-weight: 700; color: var(--text-dark); opacity: 0.85; white-space: nowrap; }
+        .theme-pills { display: inline-flex; align-items: center; gap: 8px; background: var(--bg); padding: 5px 10px; border-radius: 999px; border: 1.5px solid var(--border-mid); }
+        .theme-dot-btn { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; padding: 0; box-shadow: 0 1px 4px rgba(0,0,0,0.15); transition: transform 0.15s; }
+        .theme-dot-btn:hover { transform: scale(1.15); }
+        .theme-dot-btn.active { transform: scale(1.18); box-shadow: 0 0 0 2.5px var(--primary); }
+        .dot-purple { background: linear-gradient(135deg, #c084fc, #9333ea); }
+        .dot-yellow { background: linear-gradient(135deg, #fcd34d, #f59e0b); }
+        .dot-blue { background: linear-gradient(135deg, #38bdf8, #0284c7); }
+        .dot-green { background: linear-gradient(135deg, #34d399, #059669); }
+        @media (max-width: 768px) { body { padding: 8px; } .container { padding: 16px 12px; } .top-header-spacer { display: none; } .top-header-bar { justify-content: center; } .theme-switcher { justify-content: center; flex: none; } }
+        .cloud-sync-bar { background: var(--memo-bg); border: 1.5px solid var(--border-mid); border-radius: 12px; padding: 10px 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.88rem; }
+        .cloud-status-group { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--text-dark); }
+        .sync-dot { width: 10px; height: 10px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.2); display: inline-block; flex-shrink: 0; }
+        .sync-dot.syncing { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,0.2); animation: pulse 1s infinite; }
+        .sync-dot.error { background: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,0.2); }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+        .cloud-actions-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .btn-sync-sub { background: var(--panel-bg); color: var(--text-dark); border: 1.5px solid var(--border-mid); padding: 5px 12px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .btn-sync-sub:hover { background: var(--border-mid); }
+        .control-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; background: var(--panel-bg); padding: 18px; border-radius: 14px; margin-bottom: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        label { font-size: 0.9rem; font-weight: 700; color: var(--text-dark); }
+        input[type="month"], input[type="number"] { padding: 8px 12px; border: 2px solid var(--border-mid); border-radius: 8px; font-size: 1rem; background: #fff; color: var(--text); outline: none; font-family: inherit; }
+        input[type="month"]:focus, input[type="number"]:focus { border-color: var(--primary); }
+        .limit-input-group { display: flex; align-items: center; gap: 6px; }
+        .limit-input-group input { width: 58px; padding: 8px 6px; border: 2px solid var(--border-mid); border-radius: 8px; font-size: 1rem; text-align: center; background: #fff; color: var(--text); outline: none; }
+        .month-memo-box { background: var(--memo-bg); border: 2px dashed var(--border-dash); border-radius: 14px; padding: 14px 18px; margin-bottom: 18px; }
+        .month-memo-box:focus-within { border-style: solid; border-color: var(--primary); background: #fff; }
+        .month-memo-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+        .month-memo-header label { display: flex; align-items: center; gap: 6px; font-size: 0.92rem; color: var(--title-color); margin: 0; }
+        .memo-header-actions { display: flex; align-items: center; gap: 10px; }
+        .memo-hint { font-size: 0.8rem; color: var(--primary-hover); opacity: 0.85; }
+        @media (max-width: 640px) { .memo-hint { display: none; } }
+        .btn-add-memo { background: var(--primary); color: #fff; border: none; padding: 5px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; box-shadow: 0 2px 6px rgba(var(--primary-rgb),0.25); }
+        .btn-add-memo:hover { background: var(--primary-hover); }
+        .memo-list { display: flex; flex-direction: column; gap: 7px; }
+        .memo-item { display: flex; align-items: center; gap: 10px; background: #fff; border: 1.5px solid var(--border-mid); border-radius: 8px; padding: 5px 10px 5px 12px; }
+        .memo-item:focus-within { border-color: var(--primary); }
+        .memo-bullet { color: var(--primary); font-weight: 900; font-size: 1.05rem; user-select: none; }
+        .memo-item-input { flex: 1; border: none; outline: none; font-size: 0.92rem; color: var(--text); background: transparent; padding: 3px 0; font-family: inherit; }
+        .memo-item-input::placeholder { color: var(--primary); opacity: 0.45; }
+        .btn-mini-del { background: none; border: none; color: var(--primary-hover); opacity: 0.6; cursor: pointer; font-size: 0.85rem; font-weight: 700; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; padding: 0; flex-shrink: 0; }
+        .btn-mini-del:hover { opacity: 1; background: #fee2e2; color: #dc2626; }
+        .summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+        .card { background: var(--card-bg); border: 2px solid var(--border-mid); padding: 14px 16px; border-radius: 12px; text-align: center; }
+        .card-title { font-size: 0.86rem; color: var(--title-color); margin-bottom: 4px; font-weight: 600; }
+        .card-value { font-size: 1.25rem; font-weight: bold; color: var(--text); }
+        .weekend-alert { background: var(--warning-bg); border: 2px solid var(--warning-border); padding: 12px 18px; border-radius: 12px; margin-bottom: 16px; color: var(--warning-text); font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.95rem; }
+        .table-scroll-wrapper { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+        th, td { padding: 10px 8px; text-align: center; border-bottom: 1px solid var(--border-light); font-size: 0.9rem; white-space: nowrap; }
+        th { background: var(--card-bg); font-weight: 700; color: var(--text-dark); padding: 11px 8px; }
+        th.col-note, td.col-note { width: 100%; text-align: left; }
+        .weekend-row { background: var(--weekend-bg); color: var(--weekend-text); }
+        .leave-row { background: #fff1f2; color: #9f1239; }
+        .partial-leave-row { background: var(--partial-bg); color: var(--partial-text); }
+        .no-ot-row { background: #fefce8; color: #854d0e; }
+        .leave-control-group { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+        .select-leave-hours { padding: 3px 5px; border: 1.5px solid #fecdd3; border-radius: 6px; font-size: 0.82rem; font-weight: 700; color: #9f1239; background: #fff; outline: none; cursor: pointer; }
+        .partial-leave-row .select-leave-hours { border-color: var(--partial-border); color: var(--partial-text); }
+        .punch-control-group { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+        .select-ampm { padding: 4px 6px; border: 1.5px solid var(--border-mid); border-radius: 6px; font-size: 0.84rem; font-weight: 700; color: var(--text-dark); background: var(--card-bg); outline: none; cursor: pointer; }
+        .custom-time-box { display: inline-flex; align-items: center; justify-content: center; gap: 2px; background: rgba(255,255,255,0.95); border: 1.5px solid var(--border-mid); border-radius: 6px; padding: 3px 6px; cursor: text; font-variant-numeric: tabular-nums; }
+        .custom-time-box:focus-within, .custom-time-box.active-picker { border-color: var(--primary); background: var(--card-bg); box-shadow: 0 0 0 2px rgba(var(--primary-rgb),0.16); }
+        .time-part-input { width: 26px; border: none; background: transparent; text-align: center; font-size: 0.92rem; font-weight: 700; color: var(--text); outline: none; padding: 2px 0; font-variant-numeric: tabular-nums; }
+        .time-part-input:focus { background: var(--panel-bg); border-radius: 4px; }
+        .time-part-input::placeholder { color: #d1d5db; font-weight: 400; }
+        .time-colon { font-weight: 700; color: var(--title-color); user-select: none; width: 6px; text-align: center; }
+        .btn-clear-punch { background: none; border: none; color: var(--primary-hover); opacity: 0.6; cursor: pointer; font-size: 0.78rem; font-weight: 700; width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; padding: 0; margin-left: 2px; flex-shrink: 0; }
+        .btn-clear-punch:hover { opacity: 1; background: #fee2e2; color: #dc2626; }
+        .time-popover { position: absolute; z-index: 99999; background: #fff; border: 1.5px solid var(--border-mid); border-radius: 12px; box-shadow: 0 12px 30px rgba(var(--primary-rgb),0.18); padding: 12px 16px; width: 240px; display: none; user-select: none; }
+        .time-popover::before { content: ''; position: absolute; top: -7px; left: 24px; width: 12px; height: 12px; background: #fff; border-left: 1.5px solid var(--border-mid); border-top: 1.5px solid var(--border-mid); transform: rotate(45deg); }
+        .tp-spinner-view { display: grid; grid-template-columns: 1fr 20px 1fr; align-items: center; text-align: center; gap: 2px; }
+        .tp-arrow-btn { background: none; border: none; color: var(--primary); font-size: 1.1rem; font-weight: 900; cursor: pointer; padding: 6px 0; border-radius: 6px; }
+        .tp-arrow-btn:hover { background: var(--panel-bg); }
+        .tp-big-num { font-size: 1.35rem; font-weight: 800; color: var(--text); padding: 8px 0; border-radius: 8px; cursor: pointer; }
+        .tp-big-num:hover { background: var(--panel-bg); color: var(--primary-hover); }
+        .tp-grid-view { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .tp-grid-item { text-align: center; padding: 7px 0; font-size: 0.9rem; font-weight: 600; color: var(--text); border-radius: 6px; cursor: pointer; }
+        .tp-grid-item:hover { background: var(--panel-bg); color: var(--title-color); }
+        .tp-grid-item.selected { background: var(--primary); color: #fff; font-weight: 800; }
+        .tp-clear-btn { margin-top: 8px; width: 100%; padding: 5px 0; border: 1.5px solid var(--border-mid); border-radius: 6px; background: var(--card-bg); color: var(--text-dark); font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+        .tp-clear-btn:hover { background: #fee2e2; border-color: #fecaca; color: #dc2626; }
+        .off-time-display { display: inline-block; font-weight: 800; font-size: 0.9rem; padding: 3px 9px; border-radius: 8px; background: var(--off-bg); color: var(--off-text); font-variant-numeric: tabular-nums; }
+        .off-time-display.has-ot { background: var(--off-ot-bg); color: var(--off-ot-text); border: 1px solid var(--off-ot-border); }
+        .off-time-display.early-off { background: var(--early-off-bg); color: var(--early-off-text); border: 1px solid var(--early-off-border); }
+        .off-time-empty { color: #d1d5db; font-weight: 600; }
+        .time-input-group { display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 0.88rem; }
+        .time-input-group input { width: 52px; padding: 5px 4px; border: 1.5px solid var(--border-mid); border-radius: 6px; text-align: center; font-size: 0.92rem; font-weight: 700; color: var(--text); background: #fff; outline: none; }
+        .time-input-group input:focus { border-color: var(--primary); }
+        .note-input-wrapper { display: flex; align-items: center; gap: 6px; width: 100%; background: rgba(255,255,255,0.9); border: 1.5px solid var(--border-mid); border-radius: 6px; padding: 4px 8px 4px 10px; }
+        .note-input-wrapper:focus-within { border-color: var(--primary); background: #fff; }
+        .input-note { flex: 1; width: 100%; min-width: 140px; padding: 2px 0; border: none; font-size: 0.88rem; color: var(--text); background: transparent; outline: none; text-align: left; }
+        .input-note::placeholder { color: var(--primary); opacity: 0.45; }
+        .checkbox-cell { text-align: center; }
+        .checkbox-cell input { cursor: pointer; width: 17px; height: 17px; accent-color: var(--primary); vertical-align: middle; }
+        .status-badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
+        .badge-done { background: var(--badge-done-bg); color: var(--badge-done-text); }
+        .badge-plan { background: var(--badge-plan-bg); color: var(--badge-plan-text); }
+        .badge-off { background: #f3f4f6; color: #9ca3af; }
+        .badge-no-ot { background: #fef08a; color: #854d0e; }
+        .badge-leave { background: #ffe4e6; color: #be123c; }
+        .badge-partial-leave { background: var(--partial-badge-bg); color: var(--partial-badge-text); }
+        .badge-max { background: var(--badge-max-bg); color: var(--badge-max-text); }
+        .btn-delete { background: none; border: none; cursor: pointer; font-size: 1.05rem; padding: 4px 6px; border-radius: 6px; opacity: 0.6; }
+        .btn-delete:hover { opacity: 1; background: #fee2e2; }
+        .bottom-actions { margin-top: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-top: 16px; border-top: 2px dashed var(--border-mid); }
+        .btn-export-jpg { background: var(--primary); color: #fff; border: 2px solid var(--primary-hover); padding: 10px 22px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 10px rgba(var(--primary-rgb),0.25); }
+        .btn-export-jpg:hover { background: var(--primary-hover); }
+        .btn-export-jpg:disabled { opacity: 0.6; cursor: wait; }
+        .btn-clear-all { background: var(--panel-bg); color: var(--text-dark); border: 2px solid var(--border-mid); padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 0.88rem; display: flex; align-items: center; gap: 6px; }
+        .btn-clear-all:hover { background: var(--border-mid); }
+        #exportWrapper { position: fixed; left: -9999px; top: 0; width: 1880px; background: var(--bg); padding: 28px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: var(--text); }
+        .export-sheet { background: #fff; border: 3px solid var(--border-mid); border-radius: 18px; padding: 24px 28px; }
+        .export-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border-light); padding-bottom: 14px; margin-bottom: 14px; }
+        .export-title { font-size: 1.65rem; font-weight: 800; color: var(--title-color); margin: 0; }
+        .export-meta { font-size: 0.95rem; font-weight: 700; color: var(--text-dark); background: var(--panel-bg); padding: 8px 16px; border-radius: 10px; }
+        .export-memo { background: var(--memo-bg); border: 2px solid var(--border-mid); border-radius: 10px; padding: 10px 16px; margin-bottom: 14px; font-size: 0.92rem; line-height: 1.55; color: var(--text); }
+        .export-memo-label { font-weight: 800; color: var(--title-color); margin: 0 0 4px 0; }
+        .export-memo-list { margin: 0; padding-left: 20px; }
+        .export-memo-list li { margin: 2px 0; word-break: break-word; }
+        .export-summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+        .export-card { background: var(--card-bg); border: 2px solid var(--border-mid); border-radius: 10px; padding: 10px 14px; text-align: center; }
+        .export-card-title { font-size: 0.85rem; color: var(--title-color); font-weight: 700; margin-bottom: 4px; }
+        .export-card-val { font-size: 1.25rem; font-weight: 800; color: var(--text); }
+        .export-alert { background: var(--warning-bg); border: 2px solid var(--warning-border); color: var(--warning-text); padding: 8px 16px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; }
+        .export-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+        .export-table { width: 100%; border-collapse: collapse; margin: 0; }
+        .export-table th, .export-table td { padding: 7px 8px; font-size: 0.85rem; border: 1px solid var(--border-mid); white-space: nowrap; }
+        .export-table th { background: var(--panel-bg); color: var(--text-dark); font-weight: 700; text-align: center; }
+        .export-table td.note-cell { white-space: nowrap; color: var(--text); text-align: left; padding-left: 10px; }
+        .export-footer { margin-top: 12px; text-align: right; font-size: 0.8rem; color: var(--title-color); opacity: 0.8; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="top-header-bar">
+        <div class="top-header-spacer"></div>
+        <h1 id="mainTitle">💜 加班時數計算 🔮</h1>
+        <div class="theme-switcher">
+            <span class="theme-label">🎨 心情色系：</span>
+            <div class="theme-pills">
+                <button type="button" class="theme-dot-btn dot-purple active" data-theme-btn="purple" title="薰衣草紫" onclick="setTheme('purple')"></button>
+                <button type="button" class="theme-dot-btn dot-yellow" data-theme-btn="yellow" title="暖陽黃" onclick="setTheme('yellow')"></button>
+                <button type="button" class="theme-dot-btn dot-blue" data-theme-btn="blue" title="晴空藍" onclick="setTheme('blue')"></button>
+                <button type="button" class="theme-dot-btn dot-green" data-theme-btn="green" title="森系綠" onclick="setTheme('green')"></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="cloud-sync-bar">
+        <div class="cloud-status-group">
+            <span class="sync-dot" id="syncDot"></span>
+            <span id="syncStatusText">🔥 已連線至即時雲端（輸入即自動同步）</span>
+        </div>
+        <div class="cloud-actions-group">
+            <input type="file" id="importJsonFile" accept=".json" style="display:none;" onchange="handleImportJson(event)">
+            <button type="button" class="btn-sync-sub" onclick="document.getElementById('importJsonFile').click()">📥 匯入備份檔</button>
+            <button type="button" class="btn-sync-sub" onclick="exportAllBackupJson()">📤 匯出備份檔</button>
+        </div>
+    </div>
+
+    <div class="control-panel">
+        <div class="form-group">
+            <label for="yearMonth">📅 選擇年月</label>
+            <input type="month" id="yearMonth" onchange="onMonthChange()">
+        </div>
+        <div class="form-group">
+            <label for="targetHours">🎯 本月預計總加班 (小時)</label>
+            <input type="number" id="targetHours" value="37" min="0" step="0.5" onchange="calculateOvertime()">
+        </div>
+        <div class="form-group">
+            <label>⏰ 平日每日上限</label>
+            <div class="limit-input-group">
+                <input type="number" id="dailyLimitHours" value="1" min="0" max="24" placeholder="1" onchange="calculateOvertime()"> 時
+                <input type="number" id="dailyLimitMins" value="30" min="0" max="59" step="5" placeholder="30" onchange="calculateOvertime()"> 分
+            </div>
+        </div>
+    </div>
+
+    <div class="month-memo-box">
+        <div class="month-memo-header">
+            <label>📌 本月記事板（專案重點 / 排程備忘）</label>
+            <div class="memo-header-actions">
+                <span class="memo-hint">按 Enter 或點擊右側按鈕新增</span>
+                <button type="button" class="btn-add-memo" onclick="addMemoItemAtEnd()">➕ 新增記事</button>
+            </div>
+        </div>
+        <div id="memoList" class="memo-list"></div>
+    </div>
+
+    <div class="summary-cards">
+        <div class="card"><div class="card-title">✅ 已完成加班時數</div><div class="card-value" id="actualTotal">0 小時 0 分</div></div>
+        <div class="card"><div class="card-title">⏳ 剩餘需要時數</div><div class="card-value" id="remainingTotal">0 小時 0 分</div></div>
+        <div class="card"><div class="card-title">💼 剩餘上班天數</div><div class="card-value" id="remainingDays">0 天</div></div>
+        <div class="card"><div class="card-title">✨ 近期每日預計加班</div><div class="card-value" id="suggestedDaily">0 小時 0 分</div></div>
+    </div>
+
+    <div id="weekendAlert" class="weekend-alert" style="display: none;">
+        <span><span id="alertLeadIcon">💜</span> 平日即使全數加滿上限（<span id="limitNotice">1 小時 30 分</span>），仍有額度尚未消化唷！</span>
+        <span>預計假日需額外加班：<strong id="weekendDeficit" style="font-size: 1.05rem;">0 小時 0 分</strong></span>
+    </div>
+
+    <div class="table-scroll-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>日期</th><th>星期</th><th>加班日</th><th>🌴 休假</th><th>🏠 不加班</th>
+                    <th>🕒 上班打卡</th><th>🏠 預計下班</th><th>實際加班時間</th><th>系統規劃/狀態</th><th>清除</th>
+                    <th class="col-note" style="text-align: center;">📝 備註</th>
+                </tr>
+            </thead>
+            <tbody id="calendarBody"></tbody>
+        </table>
+    </div>
+
+    <div class="bottom-actions">
+        <button class="btn-export-jpg" id="btnExportJpg" onclick="exportToJPG()"><span>📸</span> 一鍵轉存高清 JPG（雙欄緊湊版）</button>
+        <button class="btn-clear-all" onclick="clearMonthData()"><span>🧹</span> 清除本月所有紀錄（預計總時數歸零，保留每日上限）</button>
+    </div>
+</div>
+
+<div id="timePopover" class="time-popover" onclick="event.stopPropagation()"></div>
+<div id="exportWrapper"></div>
+
+<script>
+    const FIXED_SHIFT_MINS = 9 * 60;
+    const SYNC_PROXY_URL = '/.netlify/functions/sync';
+    const THEME_CONFIG = {
+        purple: { title: '💜 加班時數計算 🔮', icon: '💜', exportBg: '#faf5ff' },
+        yellow: { title: '☀️ 加班時數計算 🍌', icon: '☀️', exportBg: '#fffbeb' },
+        blue:   { title: '🌊 加班時數計算 🐳', icon: '🌊', exportBg: '#f0f9ff' },
+        green:  { title: '🌿 加班時數計算 🍀', icon: '🌿', exportBg: '#ecfdf5' }
+    };
+
+    let cloudPushTimer = null, isSyncingFromCloud = false, lastLocalEditTime = 0;
+
+    function setSyncStatus(state, text) {
+        const dot = document.getElementById('syncDot'), label = document.getElementById('syncStatusText');
+        if (dot) dot.className = `sync-dot ${state}`;
+        if (label) label.innerText = text;
+    }
+
+    function exportAllBackupJson() {
+        const data = {};
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && (k.startsWith('overtime_') || k === 'last_selected_month')) data[k] = localStorage.getItem(k);
+        }
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `我的加班全部紀錄備份_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(link); link.click(); document.body.removeChild(link);
+    }
+
+    function handleImportJson(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async function(ev) {
+            try {
+                const imported = JSON.parse(ev.target.result);
+                const keys = Object.keys(imported);
+                let count = 0;
+                const monthsToPush = {};
+                keys.forEach(k => {
+                    if (k.startsWith('overtime_') || k === 'last_selected_month') {
+                        if (k.startsWith('overtime_data_')) {
+                            try {
+                                const obj = JSON.parse(imported[k]);
+                                obj.updatedAt = Date.now();
+                                localStorage.setItem(k, JSON.stringify(obj));
+                                monthsToPush[k.replace('overtime_data_', '')] = obj;
+                            } catch (_) { localStorage.setItem(k, imported[k]); }
+                        } else { localStorage.setItem(k, imported[k]); }
+                        count++;
+                    }
+                });
+                if (count === 0) { alert('⚠️ 檔案中沒有找到可匯入的加班紀錄資料！'); return; }
+                initTheme(); initYearMonth(); generateCalendar(false);
+                setSyncStatus('syncing', '🔥 正在將匯入的歷史紀錄同步至雲端...');
+                for (const [ym, dataObj] of Object.entries(monthsToPush)) {
+                    await fetch(`${SYNC_PROXY_URL}?month=${encodeURIComponent(ym)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dataObj) });
+                }
+                const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+                setSyncStatus('', `🔥 已自動同步至即時雲端（${nowStr}）`);
+                alert(`✅ 匯入成功！已還原 ${count} 筆設定與月份資料，並全數同步至即時雲端。`);
+            } catch (err) { alert('❌ 檔案格式錯誤或雲端連線失敗！'); }
+            finally { event.target.value = ''; }
+        };
+        reader.readAsText(file);
+    }
+
+    async function pullFromCloud() {
+        const ym = document.getElementById('yearMonth').value;
+        if (!ym || Date.now() - lastLocalEditTime < 2000) return;
+        isSyncingFromCloud = true;
+        try {
+            const resp = await fetch(`${SYNC_PROXY_URL}?month=${encodeURIComponent(ym)}&t=${Date.now()}`, { cache: 'no-store' });
+            if (!resp.ok) {
+                setSyncStatus('error', resp.status === 404 ? '⚠️ 找不到中繼程式（請透過 GitHub 部署 netlify/functions/sync.js）' : `⚠️ 雲端中繼異常（代碼 ${resp.status}）`);
+                return;
+            }
+            const cloudObj = await resp.json();
+            const localRaw = localStorage.getItem(getStorageKey());
+            const localObj = localRaw ? JSON.parse(localRaw) : null;
+            const cloudTime = (cloudObj && cloudObj.updatedAt) ? Number(cloudObj.updatedAt) : 0;
+            const localTime = (localObj && localObj.updatedAt) ? Number(localObj.updatedAt) : 0;
+
+            if (cloudObj && cloudTime > localTime) {
+                localStorage.setItem(getStorageKey(), JSON.stringify(cloudObj));
+                generateCalendar(false);
+                const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+                setSyncStatus('', `🔥 已自動更新為最新雲端資料（${nowStr}）`);
+            } else if (localObj && localTime > cloudTime) {
+                await pushToCloudNow();
+            } else {
+                setSyncStatus('', '🔥 已連線至即時雲端（自動雙向同步中）');
+            }
+        } catch (err) {
+            setSyncStatus('error', '⚠️ 網路不穩，目前暫存於本機（恢復連線後將自動同步）');
+        } finally { isSyncingFromCloud = false; }
+    }
+
+    function scheduleCloudPush() {
+        if (isSyncingFromCloud) return;
+        lastLocalEditTime = Date.now();
+        setSyncStatus('syncing', '🔥 正在自動儲存至雲端...');
+        clearTimeout(cloudPushTimer);
+        cloudPushTimer = setTimeout(() => { pushToCloudNow(); }, 500);
+    }
+
+    async function pushToCloudNow() {
+        const ym = document.getElementById('yearMonth').value;
+        const localRaw = localStorage.getItem(getStorageKey());
+        if (!ym || !localRaw) return;
+        try {
+            const resp = await fetch(`${SYNC_PROXY_URL}?month=${encodeURIComponent(ym)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: localRaw });
+            if (!resp.ok) { setSyncStatus('error', `⚠️ 雲端同步失敗（代碼 ${resp.status}），已暫存於本機`); return; }
+            const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+            setSyncStatus('', `🔥 已自動同步（${nowStr}）`);
+        } catch (err) { setSyncStatus('error', '⚠️ 離線暫存中（恢復網路後將自動同步）'); }
+    }
+
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullFromCloud(); });
+    window.addEventListener('focus', () => { pullFromCloud(); });
+
+    function setTheme(themeName) {
+        const cfg = THEME_CONFIG[themeName] ? themeName : 'purple';
+        document.documentElement.setAttribute('data-theme', cfg);
+        localStorage.setItem('overtime_theme', cfg);
+        document.querySelectorAll('.theme-dot-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.themeBtn === cfg));
+        document.getElementById('mainTitle').innerText = THEME_CONFIG[cfg].title;
+        document.getElementById('alertLeadIcon').innerText = THEME_CONFIG[cfg].icon;
+    }
+    function initTheme() { setTheme(localStorage.getItem('overtime_theme') || 'purple'); }
+
+    function initYearMonth() {
+        const savedLastMonth = localStorage.getItem('last_selected_month');
+        if (savedLastMonth) document.getElementById('yearMonth').value = savedLastMonth;
+        else { const t = new Date(); document.getElementById('yearMonth').value = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}`; }
+    }
+    function getStorageKey() { return `overtime_data_${document.getElementById('yearMonth').value}`; }
+
+    async function onMonthChange() {
+        closeTimePopover();
+        const ym = document.getElementById('yearMonth').value;
+        if (ym) localStorage.setItem('last_selected_month', ym);
+        generateCalendar(false);
+        await pullFromCloud();
+    }
+
+    function escapeHtml(str) { return !str ? '' : String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function formatMinutesToClock(totalMins) {
+        if (isNaN(totalMins) || totalMins < 0) return '--:--';
+        const d = Math.floor(totalMins / 1440), m = totalMins % 1440;
+        const hh = String(Math.floor(m / 60)).padStart(2, '0'), mm = String(m % 60).padStart(2, '0');
+        return d > 0 ? `隔日 ${hh}:${mm}` : `${hh}:${mm}`;
+    }
+
+    let activePickerDate = null, pickerViewMode = 'spinner';
+    function parsePunchInValue(val) {
+        if (!val || !val.includes(':')) return { ampm: 'AM', hh: '', mm: '' };
+        const [rawH, rawM] = val.split(':').map(Number);
+        if (isNaN(rawH)) return { ampm: 'AM', hh: '', mm: '' };
+        return { ampm: rawH >= 12 ? 'PM' : 'AM', hh: String(rawH).padStart(2, '0'), mm: String(isNaN(rawM) ? 0 : rawM).padStart(2, '0') };
+    }
+    function getRowPunchIn24(tr) {
+        const hhRaw = tr.querySelector('.punch-hh').value.trim(), mmRaw = tr.querySelector('.punch-mm').value.trim();
+        if (hhRaw === '' && mmRaw === '') return '';
+        const ampm = tr.querySelector('.select-ampm').value;
+        let h = parseInt(hhRaw, 10), m = parseInt(mmRaw, 10);
+        if (isNaN(h)) h = (ampm === 'PM') ? 13 : 8;
+        if (isNaN(m)) m = 0;
+        h = Math.max(0, Math.min(23, h)); m = Math.max(0, Math.min(59, m));
+        if (ampm === 'PM' && h >= 1 && h <= 11) h += 12;
+        else if (ampm === 'AM' && h >= 13 && h <= 23) h -= 12;
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+    function clearPunchTime(dateStr, e = null) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        const tr = document.getElementById(`row-${dateStr}`);
+        if (!tr) return;
+        tr.querySelector('.punch-hh').value = ''; tr.querySelector('.punch-mm').value = ''; tr.querySelector('.select-ampm').value = 'AM';
+        updateClearPunchBtnVisibility(tr);
+        if (activePickerDate === dateStr) closeTimePopover();
+        onRowChange(dateStr, null);
+    }
+    function updateClearPunchBtnVisibility(tr) {
+        const btn = tr.querySelector('.btn-clear-punch');
+        if (btn) btn.style.visibility = (tr.querySelector('.punch-hh').value.trim() !== '' || tr.querySelector('.punch-mm').value.trim() !== '') ? 'visible' : 'hidden';
+    }
+    function onAmpmSelectChange(dateStr) {
+        const tr = document.getElementById(`row-${dateStr}`), ampm = tr.querySelector('.select-ampm').value, hhInput = tr.querySelector('.punch-hh');
+        if (hhInput.value.trim() !== '') {
+            let h = parseInt(hhInput.value, 10) || 0;
+            if (ampm === 'PM' && h >= 1 && h <= 11) hhInput.value = String(h + 12).padStart(2, '0');
+            else if (ampm === 'AM' && h >= 13 && h <= 23) hhInput.value = String(h - 12).padStart(2, '0');
+        }
+        if (activePickerDate === dateStr) renderTimePopover();
+        onRowChange(dateStr, null);
+    }
+    function onTimePartInput(dateStr, part, inputEl) {
+        let digits = inputEl.value.replace(/\D/g, '').slice(0, 2);
+        inputEl.value = digits;
+        const tr = document.getElementById(`row-${dateStr}`);
+        updateClearPunchBtnVisibility(tr);
+        if (part === 'hh' && digits.length === 2) {
+            let h = Math.min(23, parseInt(digits, 10));
+            inputEl.value = String(h).padStart(2, '0');
+            tr.querySelector('.select-ampm').value = h >= 12 ? 'PM' : 'AM';
+            const mmInput = tr.querySelector('.punch-mm'); mmInput.focus(); mmInput.select();
+        } else if (part === 'mm' && digits.length === 2) {
+            inputEl.value = String(Math.min(59, parseInt(digits, 10))).padStart(2, '0');
+        }
+        if (activePickerDate === dateStr) renderTimePopover();
+        onRowChange(dateStr, null);
+    }
+    function onTimePartBlur(dateStr, part, inputEl) {
+        const tr = document.getElementById(`row-${dateStr}`), hhInput = tr.querySelector('.punch-hh'), mmInput = tr.querySelector('.punch-mm');
+        updateClearPunchBtnVisibility(tr);
+        if (inputEl.value.trim() === '') { onRowChange(dateStr, null); return; }
+        if (part === 'hh') {
+            let h = Math.max(0, Math.min(23, parseInt(hhInput.value, 10) || 0));
+            hhInput.value = String(h).padStart(2, '0'); tr.querySelector('.select-ampm').value = h >= 12 ? 'PM' : 'AM';
+            if (mmInput.value.trim() === '') mmInput.value = '00';
+        } else {
+            let m = Math.max(0, Math.min(59, parseInt(mmInput.value, 10) || 0));
+            mmInput.value = String(m).padStart(2, '0');
+            if (hhInput.value.trim() === '') hhInput.value = tr.querySelector('.select-ampm').value === 'PM' ? '13' : '08';
+        }
+        updateClearPunchBtnVisibility(tr); onRowChange(dateStr, null);
+    }
+    function openTimePopover(dateStr, e = null) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        const isSameRow = (activePickerDate === dateStr);
+        document.querySelectorAll('.custom-time-box.active-picker').forEach(el => el.classList.remove('active-picker'));
+        const tr = document.getElementById(`row-${dateStr}`);
+        if (!tr) return;
+        const timeBox = tr.querySelector('.custom-time-box');
+        timeBox.classList.add('active-picker'); activePickerDate = dateStr;
+        if (!isSameRow) pickerViewMode = 'spinner';
+        const popover = document.getElementById('timePopover');
+        renderTimePopover(); popover.style.display = 'block'; positionTimePopover(timeBox);
+    }
+    function positionTimePopover(timeBox) {
+        const popover = document.getElementById('timePopover');
+        if (!timeBox || popover.style.display === 'none') return;
+        const rect = timeBox.getBoundingClientRect(), scrollX = window.scrollX || 0, scrollY = window.scrollY || 0;
+        const popHeight = popover.offsetHeight || 180, popWidth = popover.offsetWidth || 240;
+        let topPos = rect.bottom + scrollY + 8, leftPos = rect.left + scrollX;
+        if (rect.bottom + popHeight + 16 > window.innerHeight && rect.top > popHeight) topPos = rect.top + scrollY - popHeight - 8;
+        if (leftPos + popWidth > document.documentElement.clientWidth + scrollX - 10) leftPos = Math.max(10, document.documentElement.clientWidth + scrollX - popWidth - 12);
+        popover.style.top = `${topPos}px`; popover.style.left = `${leftPos}px`;
+    }
+    function closeTimePopover() {
+        activePickerDate = null; pickerViewMode = 'spinner';
+        const popover = document.getElementById('timePopover');
+        if (popover) popover.style.display = 'none';
+        document.querySelectorAll('.custom-time-box.active-picker').forEach(el => el.classList.remove('active-picker'));
+    }
+    function switchPickerMode(mode) {
+        pickerViewMode = mode; renderTimePopover();
+        if (activePickerDate) { const tr = document.getElementById(`row-${activePickerDate}`); if (tr) positionTimePopover(tr.querySelector('.custom-time-box')); }
+    }
+    function renderTimePopover() {
+        if (!activePickerDate) return;
+        const tr = document.getElementById(`row-${activePickerDate}`);
+        if (!tr) return;
+        const isPm = tr.querySelector('.select-ampm').value === 'PM', hhVal = tr.querySelector('.punch-hh').value, mmVal = tr.querySelector('.punch-mm').value;
+        const curH = hhVal !== '' ? parseInt(hhVal, 10) : (isPm ? 13 : 8), curM = mmVal !== '' ? parseInt(mmVal, 10) : 0;
+        const hStr = String(curH).padStart(2, '0'), mStr = String(curM).padStart(2, '0'), popover = document.getElementById('timePopover');
+        if (pickerViewMode === 'spinner') {
+            popover.innerHTML = `<div class="tp-spinner-view"><button type="button" class="tp-arrow-btn" onclick="stepPickerTime('hh', 1)">▲</button><div></div><button type="button" class="tp-arrow-btn" onclick="stepPickerTime('mm', 1)">▲</button><div class="tp-big-num" onclick="switchPickerMode('hours')">${hStr}</div><div style="font-weight:800;">:</div><div class="tp-big-num" onclick="switchPickerMode('mins')">${mStr}</div><button type="button" class="tp-arrow-btn" onclick="stepPickerTime('hh', -1)">▼</button><div></div><button type="button" class="tp-arrow-btn" onclick="stepPickerTime('mm', -1)">▼</button></div><button type="button" class="tp-clear-btn" onclick="clearPunchTime('${activePickerDate}', event)">🧹 清除上班時間</button>`;
+        } else if (pickerViewMode === 'hours') {
+            let html = `<div class="tp-grid-view">`;
+            for (let h = 0; h < 24; h++) { const s = String(h).padStart(2, '0'); html += `<div class="${(h === curH && hhVal !== '') ? 'tp-grid-item selected' : 'tp-grid-item'}" onclick="pickGridValue('hh', ${h})">${s}</div>`; }
+            popover.innerHTML = html + `</div>`;
+        } else if (pickerViewMode === 'mins') {
+            let html = `<div class="tp-grid-view">`;
+            for (let m = 0; m < 60; m += 5) { const s = String(m).padStart(2, '0'); html += `<div class="${(m === curM && mmVal !== '') ? 'tp-grid-item selected' : 'tp-grid-item'}" onclick="pickGridValue('mm', ${m})">${s}</div>`; }
+            popover.innerHTML = html + `</div>`;
+        }
+    }
+    function stepPickerTime(part, delta) {
+        if (!activePickerDate) return;
+        const tr = document.getElementById(`row-${activePickerDate}`), isPm = tr.querySelector('.select-ampm').value === 'PM';
+        const hhInput = tr.querySelector('.punch-hh'), mmInput = tr.querySelector('.punch-mm');
+        let curH = hhInput.value !== '' ? parseInt(hhInput.value, 10) : (isPm ? 13 : 8), curM = mmInput.value !== '' ? parseInt(mmInput.value, 10) : 0;
+        if (part === 'hh') curH = (curH + delta + 24) % 24; else curM = (curM + delta + 60) % 60;
+        hhInput.value = String(curH).padStart(2, '0'); mmInput.value = String(curM).padStart(2, '0');
+        tr.querySelector('.select-ampm').value = curH >= 12 ? 'PM' : 'AM';
+        updateClearPunchBtnVisibility(tr); renderTimePopover(); onRowChange(activePickerDate, null);
+    }
+    function pickGridValue(part, val) {
+        if (!activePickerDate) return;
+        const tr = document.getElementById(`row-${activePickerDate}`), isPm = tr.querySelector('.select-ampm').value === 'PM';
+        const hhInput = tr.querySelector('.punch-hh'), mmInput = tr.querySelector('.punch-mm');
+        if (hhInput.value === '') hhInput.value = isPm ? '13' : '08';
+        if (mmInput.value === '') mmInput.value = '00';
+        if (part === 'hh') { hhInput.value = String(val).padStart(2, '0'); tr.querySelector('.select-ampm').value = val >= 12 ? 'PM' : 'AM'; }
+        else { mmInput.value = String(val).padStart(2, '0'); }
+        updateClearPunchBtnVisibility(tr); pickerViewMode = 'spinner'; renderTimePopover();
+        positionTimePopover(tr.querySelector('.custom-time-box')); onRowChange(activePickerDate, null);
+    }
+    document.addEventListener('click', (e) => {
+        const popover = document.getElementById('timePopover');
+        if (popover && popover.style.display !== 'none' && !popover.contains(e.target) && !e.target.closest('.custom-time-box')) closeTimePopover();
+    });
+
+    function renderMemoList(items) {
+        const listEl = document.getElementById('memoList'); listEl.innerHTML = '';
+        ((Array.isArray(items) && items.length > 0) ? items : ['']).forEach(text => listEl.appendChild(createMemoItemElement(text)));
+    }
+    function addMemoItemAtEnd() {
+        const listEl = document.getElementById('memoList'), newItem = createMemoItemElement('');
+        listEl.appendChild(newItem); newItem.querySelector('.memo-item-input').focus(); saveData(true);
+    }
+    function createMemoItemElement(text = '') {
+        const div = document.createElement('div'); div.className = 'memo-item';
+        div.innerHTML = `<span class="memo-bullet">•</span><input type="text" enterkeyhint="next" class="memo-item-input" placeholder="輸入本月記事內容..." value="${escapeHtml(text)}"><button type="button" class="btn-mini-del" title="刪除此行記事" onclick="deleteMemoItem(this)">✕</button>`;
+        const input = div.querySelector('.memo-item-input');
+        input.addEventListener('input', () => saveData(true));
+        input.addEventListener('keydown', (e) => {
+            if ((e.key === 'Enter' || e.keyCode === 13) && !e.isComposing) {
+                e.preventDefault();
+                const newItem = createMemoItemElement(''); div.insertAdjacentElement('afterend', newItem);
+                newItem.querySelector('.memo-item-input').focus(); saveData(true);
+            }
+        });
+        return div;
+    }
+    function deleteMemoItem(btn) {
+        const listEl = document.getElementById('memoList'), item = btn.closest('.memo-item');
+        if (listEl.children.length > 1) item.remove();
+        else { const input = item.querySelector('.memo-item-input'); input.value = ''; input.focus(); }
+        saveData(true);
+    }
+    function getMemoItems() { return Array.from(document.querySelectorAll('#memoList .memo-item-input')).map(i => i.value); }
+
+    function buildLeaveHoursOptions(selectedHours) {
+        const val = String(selectedHours || 'all');
+        let html = `<option value="all" ${val === 'all' ? 'selected' : ''}>全天</option>`;
+        for (let h = 1; h <= 8; h++) html += `<option value="${h}" ${val === String(h) ? 'selected' : ''}>${h}小時</option>`;
+        return html;
+    }
+    function applyRowHighlightClass(tr) {
+        const chkLeave = tr.querySelector('.chk-leave').checked, leaveHoursVal = tr.querySelector('.select-leave-hours').value, chkNoOt = tr.querySelector('.chk-no-ot').checked;
+        if (chkLeave) tr.className = (leaveHoursVal === 'all') ? 'leave-row' : 'partial-leave-row';
+        else if (chkNoOt) tr.className = 'no-ot-row';
+        else { const weekDay = parseInt(tr.dataset.weekday); tr.className = (weekDay === 0 || weekDay === 6) ? 'weekend-row' : ''; }
+    }
+
+    function generateCalendar(shouldSyncToCloud = true) {
+        const ym = document.getElementById('yearMonth').value;
+        if (!ym) return;
+        const [year, month] = ym.split('-').map(Number), daysInMonth = new Date(year, month, 0).getDate();
+        const savedData = JSON.parse(localStorage.getItem(getStorageKey()) || '{}');
+        if (savedData.targetHours !== undefined) document.getElementById('targetHours').value = savedData.targetHours;
+        if (savedData.dailyLimitHours !== undefined) document.getElementById('dailyLimitHours').value = savedData.dailyLimitHours;
+        if (savedData.dailyLimitMins !== undefined) document.getElementById('dailyLimitMins').value = savedData.dailyLimitMins;
+
+        let initialMemos = [''];
+        if (Array.isArray(savedData.memoItems) && savedData.memoItems.length > 0) initialMemos = savedData.memoItems;
+        else if (typeof savedData.monthMemo === 'string' && savedData.monthMemo.trim() !== '') initialMemos = savedData.monthMemo.split('\n');
+        renderMemoList(initialMemos);
+
+        const tbody = document.getElementById('calendarBody'); tbody.innerHTML = '';
+        const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
+        for (let day = 1; day <= daysInMonth; day++) {
+            const dateObj = new Date(year, month - 1, day), weekDay = dateObj.getDay();
+            const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const defaultIsWork = (weekDay >= 1 && weekDay <= 5), existingDay = (savedData.days && savedData.days[dateStr]) || {};
+            const parsedPunch = parsePunchInValue(existingDay.punchIn || ''), isLeave = Boolean(existingDay.isLeave);
+            const rowData = {
+                isWork: existingDay.isWork !== undefined ? existingDay.isWork : defaultIsWork, isLeave: isLeave,
+                leaveHours: existingDay.leaveHours || 'all', isNoOt: Boolean(existingDay.isNoOt),
+                ampm: parsedPunch.ampm, punchHh: parsedPunch.hh, punchMm: parsedPunch.mm,
+                hours: existingDay.hours || '', mins: existingDay.mins || '', note: existingDay.note || ''
+            };
+            const hasPunchVal = Boolean(rowData.punchHh || rowData.punchMm);
+            const tr = document.createElement('tr');
+            tr.id = `row-${dateStr}`; tr.dataset.date = dateStr; tr.dataset.weekday = weekDay;
+            tr.innerHTML = `
+                <td>${month}/${day}</td><td>星期${weekNames[weekDay]}</td>
+                <td class="checkbox-cell"><input type="checkbox" class="chk-work" ${rowData.isWork ? 'checked' : ''} onchange="onRowChange('${dateStr}', event)"></td>
+                <td class="checkbox-cell"><div class="leave-control-group"><input type="checkbox" class="chk-leave" ${rowData.isLeave ? 'checked' : ''} onchange="onRowChange('${dateStr}', event)"><select class="select-leave-hours" style="display: ${rowData.isLeave ? 'inline-block' : 'none'};" onchange="onLeaveHoursChange('${dateStr}')">${buildLeaveHoursOptions(rowData.leaveHours)}</select></div></td>
+                <td class="checkbox-cell"><input type="checkbox" class="chk-no-ot" ${rowData.isNoOt ? 'checked' : ''} onchange="onRowChange('${dateStr}', event)"></td>
+                <td><div class="punch-control-group"><select class="select-ampm" onchange="onAmpmSelectChange('${dateStr}')"><option value="AM" ${rowData.ampm === 'AM' ? 'selected' : ''}>上午</option><option value="PM" ${rowData.ampm === 'PM' ? 'selected' : ''}>下午</option></select><div class="custom-time-box" onclick="openTimePopover('${dateStr}', event)"><input type="text" inputmode="numeric" class="time-part-input punch-hh" maxlength="2" placeholder="--" value="${rowData.punchHh}" onclick="openTimePopover('${dateStr}', event)" onfocus="this.select(); openTimePopover('${dateStr}', event)" oninput="onTimePartInput('${dateStr}', 'hh', this)" onblur="onTimePartBlur('${dateStr}', 'hh', this)"><span class="time-colon">:</span><input type="text" inputmode="numeric" class="time-part-input punch-mm" maxlength="2" placeholder="--" value="${rowData.punchMm}" onclick="openTimePopover('${dateStr}', event)" onfocus="this.select(); openTimePopover('${dateStr}', event)" oninput="onTimePartInput('${dateStr}', 'mm', this)" onblur="onTimePartBlur('${dateStr}', 'mm', this)"><button type="button" class="btn-clear-punch" title="清除上班時間" style="visibility: ${hasPunchVal ? 'visible' : 'hidden'};" onclick="clearPunchTime('${dateStr}', event)">✕</button></div></div></td>
+                <td class="off-time-col"><span class="off-time-empty">--:--</span></td>
+                <td><div class="time-input-group"><input type="number" class="input-hours" min="0" max="24" placeholder="0" value="${rowData.hours}" onchange="onRowChange('${dateStr}', event)"> 時<input type="number" class="input-mins" min="0" max="59" placeholder="0" value="${rowData.mins}" onchange="onRowChange('${dateStr}', event)"> 分</div></td>
+                <td class="status-col"><span class="status-badge badge-off">未安排</span></td>
+                <td><button class="btn-delete" title="清除此天加班時間" onclick="clearRow('${dateStr}')">🗑️</button></td>
+                <td class="col-note"><div class="note-input-wrapper"><input type="text" class="input-note" placeholder="輸入備註..." value="${escapeHtml(rowData.note)}" oninput="saveData(true)"><button type="button" class="btn-mini-del" title="清除此天備註" onclick="clearRowNote('${dateStr}')">✕</button></div></td>
+            `;
+            applyRowHighlightClass(tr); tbody.appendChild(tr);
+        }
+        calculateOvertime(shouldSyncToCloud);
+    }
+
+    function onLeaveHoursChange(dateStr) { applyRowHighlightClass(document.getElementById(`row-${dateStr}`)); calculateOvertime(true); }
+    function onRowChange(dateStr, e) {
+        const tr = document.getElementById(`row-${dateStr}`), chkWork = tr.querySelector('.chk-work'), chkLeave = tr.querySelector('.chk-leave'), chkNoOt = tr.querySelector('.chk-no-ot');
+        if (e && e.target) {
+            if (e.target.classList.contains('chk-leave') && chkLeave.checked) { chkWork.checked = false; chkNoOt.checked = false; }
+            else if (e.target.classList.contains('chk-no-ot') && chkNoOt.checked) { chkWork.checked = false; chkLeave.checked = false; }
+            else if (e.target.classList.contains('chk-work') && chkWork.checked) { chkLeave.checked = false; chkNoOt.checked = false; }
+        }
+        tr.querySelector('.select-leave-hours').style.display = chkLeave.checked ? 'inline-block' : 'none';
+        applyRowHighlightClass(tr); calculateOvertime(true);
+    }
+    function clearRowNote(dateStr) { const n = document.getElementById(`row-${dateStr}`).querySelector('.input-note'); n.value = ''; n.focus(); saveData(true); }
+    function clearRow(dateStr) { const tr = document.getElementById(`row-${dateStr}`); tr.querySelector('.input-hours').value = ''; tr.querySelector('.input-mins').value = ''; onRowChange(dateStr, null); }
+    function clearMonthData() {
+        closeTimePopover();
+        const ym = document.getElementById('yearMonth').value;
+        if (confirm(`確定要清除 ${ym} 的所有紀錄嗎？`)) {
+            const h = document.getElementById('dailyLimitHours').value, m = document.getElementById('dailyLimitMins').value;
+            localStorage.removeItem(getStorageKey());
+            document.getElementById('targetHours').value = 0; document.getElementById('dailyLimitHours').value = h; document.getElementById('dailyLimitMins').value = m;
+            renderMemoList(['']); generateCalendar(true);
+        }
+    }
+
+    function saveData(pushCloud = true) {
+        const daysData = {};
+        document.querySelectorAll('#calendarBody tr').forEach(tr => {
+            daysData[tr.dataset.date] = {
+                isWork: tr.querySelector('.chk-work').checked, isLeave: tr.querySelector('.chk-leave').checked,
+                leaveHours: tr.querySelector('.select-leave-hours').value, isNoOt: tr.querySelector('.chk-no-ot').checked,
+                punchIn: getRowPunchIn24(tr), hours: tr.querySelector('.input-hours').value,
+                mins: tr.querySelector('.input-mins').value, note: tr.querySelector('.input-note').value
+            };
+        });
+        const memoItems = getMemoItems();
+        localStorage.setItem(getStorageKey(), JSON.stringify({
+            updatedAt: Date.now(), targetHours: document.getElementById('targetHours').value,
+            dailyLimitHours: document.getElementById('dailyLimitHours').value, dailyLimitMins: document.getElementById('dailyLimitMins').value,
+            memoItems: memoItems, monthMemo: memoItems.filter(s => s.trim() !== '').join('\n'), days: daysData
+        }));
+        if (pushCloud) scheduleCloudPush();
+    }
+
+    function updateRowOffTime(tr, effectiveOtMins) {
+        const offTimeCol = tr.querySelector('.off-time-col'), isLeave = tr.querySelector('.chk-leave').checked, leaveHoursVal = tr.querySelector('.select-leave-hours').value, punchInVal = getRowPunchIn24(tr);
+        if (isLeave && leaveHoursVal === 'all') { offTimeCol.innerHTML = `<span class="off-time-empty">休假</span>`; return; }
+        if (!punchInVal) { offTimeCol.innerHTML = `<span class="off-time-empty">--:--</span>`; return; }
+        const weekDay = parseInt(tr.dataset.weekday), isWeekend = (weekDay === 0 || weekDay === 6);
+        let baseShiftMins = isWeekend ? 0 : FIXED_SHIFT_MINS, leaveDeductMins = 0;
+        if (isLeave && leaveHoursVal !== 'all') { leaveDeductMins = (parseInt(leaveHoursVal, 10) || 0) * 60; baseShiftMins = Math.max(0, baseShiftMins - leaveDeductMins); }
+        const [inH, inM] = punchInVal.split(':').map(Number);
+        const offStr = formatMinutesToClock((inH * 60 + inM) + baseShiftMins + effectiveOtMins);
+        if (effectiveOtMins > 0) offTimeCol.innerHTML = `<span class="off-time-display has-ot">${offStr}</span>`;
+        else if (leaveDeductMins > 0) offTimeCol.innerHTML = `<span class="off-time-display early-off">${offStr}</span>`;
+        else offTimeCol.innerHTML = `<span class="off-time-display">${offStr}</span>`;
+    }
+
+    function calculateOvertime(pushCloud = true) {
+        saveData(pushCloud);
+        const targetMinsTotal = Math.round((parseFloat(document.getElementById('targetHours').value) || 0) * 60);
+        const dailyLimitMins = (parseInt(document.getElementById('dailyLimitHours').value) || 0) * 60 + (parseInt(document.getElementById('dailyLimitMins').value) || 0);
+        document.getElementById('limitNotice').innerText = formatMins(dailyLimitMins);
+
+        let actualMinsTotal = 0;
+        const futureWorkRows = [];
+        document.querySelectorAll('#calendarBody tr').forEach(tr => {
+            const chkWork = tr.querySelector('.chk-work').checked, chkLeave = tr.querySelector('.chk-leave').checked, leaveHoursVal = tr.querySelector('.select-leave-hours').value, chkNoOt = tr.querySelector('.chk-no-ot').checked;
+            const h = parseInt(tr.querySelector('.input-hours').value) || 0, m = parseInt(tr.querySelector('.input-mins').value) || 0, rowMins = h * 60 + m, statusCol = tr.querySelector('.status-col');
+            if (rowMins > 0) { actualMinsTotal += rowMins; statusCol.innerHTML = `<span class="status-badge badge-done">已填寫 (${h}時${m}分)</span>`; updateRowOffTime(tr, rowMins); }
+            else if (chkLeave) { statusCol.innerHTML = leaveHoursVal === 'all' ? `<span class="status-badge badge-leave">休假 (全天)</span>` : `<span class="status-badge badge-partial-leave">休假 (${leaveHoursVal}小時)</span>`; updateRowOffTime(tr, 0); }
+            else if (chkNoOt) { statusCol.innerHTML = `<span class="status-badge badge-no-ot">不加班</span>`; updateRowOffTime(tr, 0); }
+            else if (chkWork) { futureWorkRows.push(tr); statusCol.innerHTML = `<span class="status-badge badge-plan">待分配</span>`; }
+            else { statusCol.innerHTML = `<span class="status-badge badge-off">不加班</span>`; updateRowOffTime(tr, 0); }
+        });
+
+        let currentRemainingMins = Math.max(0, targetMinsTotal - actualMinsTotal);
+        document.getElementById('actualTotal').innerText = formatMins(actualMinsTotal);
+        document.getElementById('remainingTotal').innerText = formatMins(currentRemainingMins);
+        document.getElementById('remainingDays').innerText = `${futureWorkRows.length} 天`;
+
+        if (futureWorkRows.length === 0 || currentRemainingMins === 0) {
+            document.getElementById('suggestedDaily').innerText = '0 小時 0 分';
+            document.getElementById('weekendAlert').style.display = 'none';
+            futureWorkRows.forEach(tr => { tr.querySelector('.status-col').innerHTML = `<span class="status-badge badge-off">預計 +0分</span>`; updateRowOffTime(tr, 0); });
+            return;
+        }
+
+        let firstDayAssignedMins = 0;
+        futureWorkRows.forEach((tr, index) => {
+            const statusCol = tr.querySelector('.status-col');
+            if (currentRemainingMins <= 0) { statusCol.innerHTML = `<span class="status-badge badge-off">預計 +0分</span>`; updateRowOffTime(tr, 0); }
+            else if (dailyLimitMins > 0 && currentRemainingMins >= dailyLimitMins) {
+                statusCol.innerHTML = `<span class="status-badge badge-max">預計 +${formatMins(dailyLimitMins)}</span>`;
+                updateRowOffTime(tr, dailyLimitMins); currentRemainingMins -= dailyLimitMins;
+                if (index === 0) firstDayAssignedMins = dailyLimitMins;
+            } else {
+                statusCol.innerHTML = `<span class="status-badge badge-plan">預計 +${formatMins(currentRemainingMins)}</span>`;
+                updateRowOffTime(tr, currentRemainingMins);
+                if (index === 0) firstDayAssignedMins = currentRemainingMins;
+                currentRemainingMins = 0;
+            }
+        });
+
+        document.getElementById('suggestedDaily').innerText = formatMins(firstDayAssignedMins);
+        const alertBox = document.getElementById('weekendAlert');
+        if (currentRemainingMins > 0) { alertBox.style.display = 'flex'; document.getElementById('weekendDeficit').innerText = formatMins(currentRemainingMins); }
+        else { alertBox.style.display = 'none'; }
+    }
+
+    function formatMins(totalMins) { return `${Math.floor(totalMins / 60)} 小時 ${totalMins % 60} 分`; }
+
+    async function exportToJPG() {
+        closeTimePopover();
+        const btn = document.getElementById('btnExportJpg');
+        if (typeof html2canvas === 'undefined') { alert('圖片轉換元件載入中，請稍後再試！'); return; }
+        const originalText = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span>⏳</span> 正在產生高清報表圖片...';
+        try {
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'purple', themeCfg = THEME_CONFIG[currentTheme] || THEME_CONFIG.purple;
+            const ym = document.getElementById('yearMonth').value, [year, month] = ym.split('-');
+            const targetHours = document.getElementById('targetHours').value || 0, limitH = document.getElementById('dailyLimitHours').value || 0, limitM = document.getElementById('dailyLimitMins').value || 0;
+            const validMemos = getMemoItems().map(s => s.trim()).filter(s => s !== '');
+            const memoHtml = validMemos.length > 0 ? `<div class="export-memo"><div class="export-memo-label">📌 本月記事：</div><ul class="export-memo-list">${validMemos.map(m => `<li>${escapeHtml(m)}</li>`).join('')}</ul></div>` : '';
+            const hasAlert = document.getElementById('weekendAlert').style.display !== 'none';
+            const alertHtml = hasAlert ? `<div class="export-alert"><span>${themeCfg.icon} 平日全數加滿上限（${limitH} 小時 ${limitM} 分）仍有未消化額度</span><span>預計假日需額外加班：${document.getElementById('weekendDeficit').innerText}</span></div>` : '';
+
+            const rowItems = Array.from(document.querySelectorAll('#calendarBody tr')).map(tr => {
+                const isWork = tr.querySelector('.chk-work').checked, isLeave = tr.querySelector('.chk-leave').checked, leaveHoursVal = tr.querySelector('.select-leave-hours').value;
+                const punchIn = getRowPunchIn24(tr), offTimeHtml = tr.querySelector('.off-time-col').innerHTML;
+                const h = parseInt(tr.querySelector('.input-hours').value) || 0, m = parseInt(tr.querySelector('.input-mins').value) || 0;
+                let rowClass = isLeave ? ((leaveHoursVal === 'all') ? 'leave-row' : 'partial-leave-row') : (tr.classList.contains('no-ot-row') ? 'no-ot-row' : (tr.classList.contains('weekend-row') ? 'weekend-row' : ''));
+                let typeLabel = isLeave ? (leaveHoursVal === 'all' ? '休假(全天)' : `休假(${leaveHoursVal}時)`) : (isWork ? '加班日' : '不加班');
+                let punchRangeHtml = (isLeave && leaveHoursVal === 'all') ? offTimeHtml : (punchIn ? `${punchIn} ➔ ${offTimeHtml}` : '<span style="color:#d1d5db;">-</span>');
+                const actualStr = (h > 0 || m > 0) ? `<strong>${h}時${m}分</strong>` : '<span style="color:#d1d5db;">-</span>';
+                return `<tr class="${rowClass}"><td style="text-align:center;font-weight:600;">${tr.children[0].innerText}</td><td style="text-align:center;">${tr.children[1].innerText.replace('星期','')}</td><td style="text-align:center;">${typeLabel}</td><td style="text-align:center;">${punchRangeHtml}</td><td style="text-align:center;">${actualStr}</td><td style="text-align:center;">${tr.querySelector('.status-col').innerHTML}</td><td class="note-cell">${escapeHtml(tr.querySelector('.input-note').value.trim())}</td></tr>`;
+            });
+
+            const mid = Math.ceil(rowItems.length / 2);
+            const tableHeaderHtml = `<thead><tr><th style="width:48px;">日期</th><th style="width:34px;">週</th><th style="width:72px;">狀態</th><th style="width:124px;">上班 ➔ 下班</th><th style="width:72px;">實際加班</th><th style="width:124px;">系統規劃</th><th>📝 備註</th></tr></thead>`;
+            const now = new Date();
+            const exportTime = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+            const exportWrapper = document.getElementById('exportWrapper');
+            exportWrapper.innerHTML = `<div class="export-sheet"><div class="export-header"><h2 class="export-title">${themeCfg.icon} ${year} 年 ${month} 月 加班時數統計報表</h2><div class="export-meta">🎯 本月預計總加班：${targetHours} 小時 ｜ ⏰ 平日每日上限：${limitH} 小時 ${limitM} 分</div></div>${memoHtml}<div class="export-summary-grid"><div class="export-card"><div class="export-card-title">✅ 已完成加班時數</div><div class="export-card-val">${document.getElementById('actualTotal').innerText}</div></div><div class="export-card"><div class="export-card-title">⏳ 剩餘需要時數</div><div class="export-card-val">${document.getElementById('remainingTotal').innerText}</div></div><div class="export-card"><div class="export-card-title">💼 剩餘上班天數</div><div class="export-card-val">${document.getElementById('remainingDays').innerText}</div></div><div class="export-card"><div class="export-card-title">✨ 近期每日預計加班</div><div class="export-card-val">${document.getElementById('suggestedDaily').innerText}</div></div></div>${alertHtml}<div class="export-columns"><table class="export-table">${tableHeaderHtml}<tbody>${rowItems.slice(0, mid).join('')}</tbody></table><table class="export-table">${tableHeaderHtml}<tbody>${rowItems.slice(mid).join('')}</tbody></table></div><div class="export-footer">報表匯出時間：${exportTime}</div></div>`;
+
+            await new Promise(resolve => setTimeout(resolve, 120));
+            const canvas = await html2canvas(exportWrapper, { scale: 2, backgroundColor: themeCfg.exportBg, useCORS: true, logging: false });
+            const link = document.createElement('a');
+            link.download = `加班時數報表_${ym}.jpg`; link.href = canvas.toDataURL('image/jpeg', 0.95);
+            document.body.appendChild(link); link.click(); document.body.removeChild(link);
+            exportWrapper.innerHTML = '';
+        } catch (err) { alert('匯出圖片時發生錯誤，請稍後再試！'); }
+        finally { btn.disabled = false; btn.innerHTML = originalText; }
+    }
+
+    window.onload = async function() { initTheme(); initYearMonth(); generateCalendar(false); await pullFromCloud(); };
+</script>
+</body>
+</html>
