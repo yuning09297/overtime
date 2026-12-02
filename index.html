@@ -212,10 +212,11 @@
     <div class="cloud-sync-bar">
         <div class="cloud-status-group">
             <span class="sync-dot" id="syncDot"></span>
-            <span id="syncStatusText">🔥 已連線至即時雲端（輸入即自動同步）</span>
+            <span id="syncStatusText">🔥 正在檢查雲端最新資料...</span>
         </div>
         <div class="cloud-actions-group">
             <input type="file" id="importJsonFile" accept=".json" style="display:none;" onchange="handleImportJson(event)">
+            <button type="button" class="btn-sync-sub" onclick="pullFromCloud(true)">🔄 立即從雲端更新</button>
             <button type="button" class="btn-sync-sub" onclick="document.getElementById('importJsonFile').click()">📥 匯入備份檔</button>
             <button type="button" class="btn-sync-sub" onclick="exportAllBackupJson()">📤 匯出備份檔</button>
         </div>
@@ -294,7 +295,7 @@
         green:  { title: '🌿 加班時數計算 🍀', icon: '🌿', exportBg: '#ecfdf5' }
     };
 
-    let cloudPushTimer = null, isSyncingFromCloud = false, lastLocalEditTime = 0;
+    let cloudPushTimer = null, isSyncingFromCloud = false, lastLocalEditTime = 0, hasUserEditedThisSession = false;
 
     function setSyncStatus(state, text) {
         const dot = document.getElementById('syncDot'), label = document.getElementById('syncStatusText');
@@ -339,6 +340,7 @@
                     }
                 });
                 if (count === 0) { alert('⚠️ 檔案中沒有找到可匯入的加班紀錄資料！'); return; }
+                hasUserEditedThisSession = true;
                 initTheme(); initYearMonth(); generateCalendar(false);
                 setSyncStatus('syncing', '🔥 正在將匯入的歷史紀錄同步至雲端...');
                 for (const [ym, dataObj] of Object.entries(monthsToPush)) {
@@ -353,14 +355,17 @@
         reader.readAsText(file);
     }
 
-    async function pullFromCloud() {
+    /* 防空白覆蓋保護鎖：永遠優先以雲端資料為準，只有當使用者親手編輯時才推送覆蓋雲端 */
+    async function pullFromCloud(forceOverride = false) {
         const ym = document.getElementById('yearMonth').value;
-        if (!ym || Date.now() - lastLocalEditTime < 2000) return;
+        if (!ym) return;
+        if (!forceOverride && Date.now() - lastLocalEditTime < 2000) return;
         isSyncingFromCloud = true;
+        setSyncStatus('syncing', '🔥 正在從雲端讀取最新資料...');
         try {
             const resp = await fetch(`${SYNC_PROXY_URL}?month=${encodeURIComponent(ym)}&t=${Date.now()}`, { cache: 'no-store' });
             if (!resp.ok) {
-                setSyncStatus('error', resp.status === 404 ? '⚠️ 找不到中繼程式（請透過 GitHub 部署 netlify/functions/sync.js）' : `⚠️ 雲端中繼異常（代碼 ${resp.status}）`);
+                setSyncStatus('error', resp.status === 404 ? '⚠️ 找不到中繼程式（請確認 netlify/functions/sync.js）' : `⚠️ 雲端中繼異常（代碼 ${resp.status}）`);
                 return;
             }
             const cloudObj = await resp.json();
@@ -369,12 +374,12 @@
             const cloudTime = (cloudObj && cloudObj.updatedAt) ? Number(cloudObj.updatedAt) : 0;
             const localTime = (localObj && localObj.updatedAt) ? Number(localObj.updatedAt) : 0;
 
-            if (cloudObj && cloudTime > localTime) {
+            if (cloudObj && (forceOverride || !hasUserEditedThisSession || cloudTime >= localTime)) {
                 localStorage.setItem(getStorageKey(), JSON.stringify(cloudObj));
                 generateCalendar(false);
                 const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
-                setSyncStatus('', `🔥 已自動更新為最新雲端資料（${nowStr}）`);
-            } else if (localObj && localTime > cloudTime) {
+                setSyncStatus('', `🔥 已同步最新雲端資料（${nowStr}）`);
+            } else if (hasUserEditedThisSession && localObj && localTime > cloudTime) {
                 await pushToCloudNow();
             } else {
                 setSyncStatus('', '🔥 已連線至即時雲端（自動雙向同步中）');
@@ -386,6 +391,7 @@
 
     function scheduleCloudPush() {
         if (isSyncingFromCloud) return;
+        hasUserEditedThisSession = true;
         lastLocalEditTime = Date.now();
         setSyncStatus('syncing', '🔥 正在自動儲存至雲端...');
         clearTimeout(cloudPushTimer);
@@ -404,8 +410,8 @@
         } catch (err) { setSyncStatus('error', '⚠️ 離線暫存中（恢復網路後將自動同步）'); }
     }
 
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullFromCloud(); });
-    window.addEventListener('focus', () => { pullFromCloud(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullFromCloud(false); });
+    window.addEventListener('focus', () => { pullFromCloud(false); });
 
     function setTheme(themeName) {
         const cfg = THEME_CONFIG[themeName] ? themeName : 'purple';
@@ -426,10 +432,11 @@
 
     async function onMonthChange() {
         closeTimePopover();
+        hasUserEditedThisSession = false;
         const ym = document.getElementById('yearMonth').value;
         if (ym) localStorage.setItem('last_selected_month', ym);
         generateCalendar(false);
-        await pullFromCloud();
+        await pullFromCloud(true);
     }
 
     function escapeHtml(str) { return !str ? '' : String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -638,9 +645,9 @@
         if (!ym) return;
         const [year, month] = ym.split('-').map(Number), daysInMonth = new Date(year, month, 0).getDate();
         const savedData = JSON.parse(localStorage.getItem(getStorageKey()) || '{}');
-        if (savedData.targetHours !== undefined) document.getElementById('targetHours').value = savedData.targetHours;
-        if (savedData.dailyLimitHours !== undefined) document.getElementById('dailyLimitHours').value = savedData.dailyLimitHours;
-        if (savedData.dailyLimitMins !== undefined) document.getElementById('dailyLimitMins').value = savedData.dailyLimitMins;
+        document.getElementById('targetHours').value = savedData.targetHours !== undefined ? savedData.targetHours : 37;
+        document.getElementById('dailyLimitHours').value = savedData.dailyLimitHours !== undefined ? savedData.dailyLimitHours : 1;
+        document.getElementById('dailyLimitMins').value = savedData.dailyLimitMins !== undefined ? savedData.dailyLimitMins : 30;
 
         let initialMemos = [''];
         if (Array.isArray(savedData.memoItems) && savedData.memoItems.length > 0) initialMemos = savedData.memoItems;
@@ -705,6 +712,7 @@
     }
 
     function saveData(pushCloud = true) {
+        if (!pushCloud) return;
         const daysData = {};
         document.querySelectorAll('#calendarBody tr').forEach(tr => {
             daysData[tr.dataset.date] = {
@@ -720,7 +728,7 @@
             dailyLimitHours: document.getElementById('dailyLimitHours').value, dailyLimitMins: document.getElementById('dailyLimitMins').value,
             memoItems: memoItems, monthMemo: memoItems.filter(s => s.trim() !== '').join('\n'), days: daysData
         }));
-        if (pushCloud) scheduleCloudPush();
+        scheduleCloudPush();
     }
 
     function updateRowOffTime(tr, effectiveOtMins) {
@@ -738,7 +746,7 @@
     }
 
     function calculateOvertime(pushCloud = true) {
-        saveData(pushCloud);
+        if (pushCloud) saveData(true);
         const targetMinsTotal = Math.round((parseFloat(document.getElementById('targetHours').value) || 0) * 60);
         const dailyLimitMins = (parseInt(document.getElementById('dailyLimitHours').value) || 0) * 60 + (parseInt(document.getElementById('dailyLimitMins').value) || 0);
         document.getElementById('limitNotice').innerText = formatMins(dailyLimitMins);
@@ -834,7 +842,7 @@
         finally { btn.disabled = false; btn.innerHTML = originalText; }
     }
 
-    window.onload = async function() { initTheme(); initYearMonth(); generateCalendar(false); await pullFromCloud(); };
+    window.onload = async function() { initTheme(); initYearMonth(); generateCalendar(false); await pullFromCloud(true); };
 </script>
 </body>
 </html>
