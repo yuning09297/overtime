@@ -109,8 +109,8 @@
         .weekend-alert { background: var(--warning-bg); border: 2px solid var(--warning-border); padding: 12px 18px; border-radius: 12px; margin-bottom: 16px; color: var(--warning-text); font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.95rem; }
         .table-scroll-wrapper { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
         table { width: 100%; border-collapse: collapse; margin-top: 4px; }
-        th, td { padding: 10px 8px; text-align: center; border-bottom: 1px solid var(--border-light); font-size: 0.9rem; white-space: nowrap; }
-        th { background: var(--card-bg); font-weight: 700; color: var(--text-dark); padding: 11px 8px; }
+        th, td { padding: 10px 6px; text-align: center; border-bottom: 1px solid var(--border-light); font-size: 0.88rem; white-space: nowrap; }
+        th { background: var(--card-bg); font-weight: 700; color: var(--text-dark); padding: 11px 6px; }
         th.col-note, td.col-note { width: 100%; text-align: left; }
         .weekend-row { background: var(--weekend-bg); color: var(--weekend-text); }
         .leave-row { background: #fff1f2; color: #9f1239; }
@@ -119,15 +119,15 @@
         .leave-control-group { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
         .select-leave-hours { padding: 3px 5px; border: 1.5px solid #fecdd3; border-radius: 6px; font-size: 0.82rem; font-weight: 700; color: #9f1239; background: #fff; outline: none; cursor: pointer; }
         .partial-leave-row .select-leave-hours { border-color: var(--partial-border); color: var(--partial-text); }
-        .punch-control-group { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-        .select-ampm { padding: 4px 6px; border: 1.5px solid var(--border-mid); border-radius: 6px; font-size: 0.84rem; font-weight: 700; color: var(--text-dark); background: var(--card-bg); outline: none; cursor: pointer; }
-        .custom-time-box { display: inline-flex; align-items: center; justify-content: center; gap: 2px; background: rgba(255,255,255,0.95); border: 1.5px solid var(--border-mid); border-radius: 6px; padding: 3px 6px; cursor: text; font-variant-numeric: tabular-nums; }
+        .punch-control-group { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+        .select-ampm { padding: 4px 5px; border: 1.5px solid var(--border-mid); border-radius: 6px; font-size: 0.82rem; font-weight: 700; color: var(--text-dark); background: var(--card-bg); outline: none; cursor: pointer; }
+        .custom-time-box { display: inline-flex; align-items: center; justify-content: center; gap: 2px; background: rgba(255,255,255,0.95); border: 1.5px solid var(--border-mid); border-radius: 6px; padding: 3px 5px; cursor: text; font-variant-numeric: tabular-nums; }
         .custom-time-box:focus-within, .custom-time-box.active-picker { border-color: var(--primary); background: var(--card-bg); box-shadow: 0 0 0 2px rgba(var(--primary-rgb),0.16); }
-        .time-part-input { width: 26px; border: none; background: transparent; text-align: center; font-size: 0.92rem; font-weight: 700; color: var(--text); outline: none; padding: 2px 0; font-variant-numeric: tabular-nums; }
+        .time-part-input { width: 24px; border: none; background: transparent; text-align: center; font-size: 0.9rem; font-weight: 700; color: var(--text); outline: none; padding: 2px 0; font-variant-numeric: tabular-nums; }
         .time-part-input:focus { background: var(--panel-bg); border-radius: 4px; }
         .time-part-input::placeholder { color: #d1d5db; font-weight: 400; }
         .time-colon { font-weight: 700; color: var(--title-color); user-select: none; width: 6px; text-align: center; }
-        .btn-clear-punch { background: none; border: none; color: var(--primary-hover); opacity: 0.6; cursor: pointer; font-size: 0.78rem; font-weight: 700; width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; padding: 0; margin-left: 2px; flex-shrink: 0; }
+        .btn-clear-punch { background: none; border: none; color: var(--primary-hover); opacity: 0.6; cursor: pointer; font-size: 0.76rem; font-weight: 700; width: 17px; height: 17px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; padding: 0; margin-left: 1px; flex-shrink: 0; }
         .btn-clear-punch:hover { opacity: 1; background: #fee2e2; color: #dc2626; }
         .time-popover { position: absolute; z-index: 99999; background: #fff; border: 1.5px solid var(--border-mid); border-radius: 12px; box-shadow: 0 12px 30px rgba(var(--primary-rgb),0.18); padding: 12px 16px; width: 240px; display: none; user-select: none; }
         .time-popover::before { content: ''; position: absolute; top: -7px; left: 24px; width: 12px; height: 12px; background: #fff; border-left: 1.5px solid var(--border-mid); border-top: 1.5px solid var(--border-mid); transform: rotate(45deg); }
@@ -142,20 +142,20 @@
         .tp-grid-item.selected { background: var(--primary); color: #fff; font-weight: 800; }
         .tp-clear-btn { margin-top: 8px; width: 100%; padding: 5px 0; border: 1.5px solid var(--border-mid); border-radius: 6px; background: var(--card-bg); color: var(--text-dark); font-size: 0.82rem; font-weight: 700; cursor: pointer; }
         .tp-clear-btn:hover { background: #fee2e2; border-color: #fecaca; color: #dc2626; }
-        .off-time-display { display: inline-block; font-weight: 800; font-size: 0.9rem; padding: 3px 9px; border-radius: 8px; background: var(--off-bg); color: var(--off-text); font-variant-numeric: tabular-nums; }
+        .off-time-display { display: inline-block; font-weight: 800; font-size: 0.88rem; padding: 3px 8px; border-radius: 8px; background: var(--off-bg); color: var(--off-text); font-variant-numeric: tabular-nums; }
         .off-time-display.has-ot { background: var(--off-ot-bg); color: var(--off-ot-text); border: 1px solid var(--off-ot-border); }
         .off-time-display.early-off { background: var(--early-off-bg); color: var(--early-off-text); border: 1px solid var(--early-off-border); }
         .off-time-empty { color: #d1d5db; font-weight: 600; }
-        .time-input-group { display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 0.88rem; }
-        .time-input-group input { width: 52px; padding: 5px 4px; border: 1.5px solid var(--border-mid); border-radius: 6px; text-align: center; font-size: 0.92rem; font-weight: 700; color: var(--text); background: #fff; outline: none; }
+        .time-input-group { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: 0.86rem; }
+        .time-input-group input { width: 48px; padding: 5px 3px; border: 1.5px solid var(--border-mid); border-radius: 6px; text-align: center; font-size: 0.9rem; font-weight: 700; color: var(--text); background: #fff; outline: none; }
         .time-input-group input:focus { border-color: var(--primary); }
         .note-input-wrapper { display: flex; align-items: center; gap: 6px; width: 100%; background: rgba(255,255,255,0.9); border: 1.5px solid var(--border-mid); border-radius: 6px; padding: 4px 8px 4px 10px; }
         .note-input-wrapper:focus-within { border-color: var(--primary); background: #fff; }
-        .input-note { flex: 1; width: 100%; min-width: 140px; padding: 2px 0; border: none; font-size: 0.88rem; color: var(--text); background: transparent; outline: none; text-align: left; }
+        .input-note { flex: 1; width: 100%; min-width: 130px; padding: 2px 0; border: none; font-size: 0.88rem; color: var(--text); background: transparent; outline: none; text-align: left; }
         .input-note::placeholder { color: var(--primary); opacity: 0.45; }
         .checkbox-cell { text-align: center; }
         .checkbox-cell input { cursor: pointer; width: 17px; height: 17px; accent-color: var(--primary); vertical-align: middle; }
-        .status-badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
+        .status-badge { display: inline-block; padding: 4px 9px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
         .badge-done { background: var(--badge-done-bg); color: var(--badge-done-text); }
         .badge-plan { background: var(--badge-plan-bg); color: var(--badge-plan-text); }
         .badge-off { background: #f3f4f6; color: #9ca3af; }
@@ -229,13 +229,13 @@
         </div>
         <div class="form-group">
             <label for="targetHours">🎯 本月預計總加班 (小時)</label>
-            <input type="number" id="targetHours" value="37" min="0" step="0.5" onchange="calculateOvertime()">
+            <input type="number" id="targetHours" value="37" min="0" step="0.5" onchange="calculateOvertime(true)">
         </div>
         <div class="form-group">
             <label>⏰ 平日每日上限</label>
             <div class="limit-input-group">
-                <input type="number" id="dailyLimitHours" value="1" min="0" max="24" placeholder="1" onchange="calculateOvertime()"> 時
-                <input type="number" id="dailyLimitMins" value="30" min="0" max="59" step="5" placeholder="30" onchange="calculateOvertime()"> 分
+                <input type="number" id="dailyLimitHours" value="1" min="0" max="24" placeholder="1" onchange="calculateOvertime(true)"> 時
+                <input type="number" id="dailyLimitMins" value="30" min="0" max="59" step="5" placeholder="30" onchange="calculateOvertime(true)"> 分
             </div>
         </div>
     </div>
@@ -268,7 +268,7 @@
             <thead>
                 <tr>
                     <th>日期</th><th>星期</th><th>加班日</th><th>🌴 休假</th><th>🏠 不加班</th>
-                    <th>🕒 上班打卡</th><th>🏠 預計下班</th><th>實際加班時間</th><th>系統規劃/狀態</th><th>清除</th>
+                    <th>🕒 上班打卡</th><th>⏰ 實際下班</th><th>🏠 預計下班</th><th>實際加班時間</th><th>系統規劃/狀態</th><th>清除</th>
                     <th class="col-note" style="text-align: center;">📝 備註</th>
                 </tr>
             </thead>
@@ -355,7 +355,6 @@
         reader.readAsText(file);
     }
 
-    /* 防空白覆蓋保護鎖：永遠優先以雲端資料為準，只有當使用者親手編輯時才推送覆蓋雲端 */
     async function pullFromCloud(forceOverride = false) {
         const ym = document.getElementById('yearMonth').value;
         if (!ym) return;
@@ -447,91 +446,168 @@
         return d > 0 ? `隔日 ${hh}:${mm}` : `${hh}:${mm}`;
     }
 
-    let activePickerDate = null, pickerViewMode = 'spinner';
-    function parsePunchInValue(val) {
-        if (!val || !val.includes(':')) return { ampm: 'AM', hh: '', mm: '' };
+    let activePickerDate = null, activePickerType = 'in', pickerViewMode = 'spinner';
+
+    function parseTimeValue(val, defaultAmpm = 'AM') {
+        if (!val || !val.includes(':')) return { ampm: defaultAmpm, hh: '', mm: '' };
         const [rawH, rawM] = val.split(':').map(Number);
-        if (isNaN(rawH)) return { ampm: 'AM', hh: '', mm: '' };
+        if (isNaN(rawH)) return { ampm: defaultAmpm, hh: '', mm: '' };
         return { ampm: rawH >= 12 ? 'PM' : 'AM', hh: String(rawH).padStart(2, '0'), mm: String(isNaN(rawM) ? 0 : rawM).padStart(2, '0') };
     }
-    function getRowPunchIn24(tr) {
-        const hhRaw = tr.querySelector('.punch-hh').value.trim(), mmRaw = tr.querySelector('.punch-mm').value.trim();
+
+    function getRowTime24(tr, type) {
+        const prefix = type === 'out' ? 'punch-out' : 'punch';
+        const hhRaw = tr.querySelector(`.${prefix}-hh`).value.trim(), mmRaw = tr.querySelector(`.${prefix}-mm`).value.trim();
         if (hhRaw === '' && mmRaw === '') return '';
-        const ampm = tr.querySelector('.select-ampm').value;
+        const ampm = tr.querySelector(`.select-${prefix}-ampm`).value;
         let h = parseInt(hhRaw, 10), m = parseInt(mmRaw, 10);
-        if (isNaN(h)) h = (ampm === 'PM') ? 13 : 8;
+        if (isNaN(h)) h = (ampm === 'PM') ? (type === 'out' ? 18 : 13) : 8;
         if (isNaN(m)) m = 0;
         h = Math.max(0, Math.min(23, h)); m = Math.max(0, Math.min(59, m));
         if (ampm === 'PM' && h >= 1 && h <= 11) h += 12;
         else if (ampm === 'AM' && h >= 13 && h <= 23) h -= 12;
         return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
     }
-    function clearPunchTime(dateStr, e = null) {
+
+    /* 根據上班打卡與實際下班時間，自動計算並填入實際加班時數 */
+    function syncOvertimeFromActualOut(tr) {
+        const inVal = getRowTime24(tr, 'in'), outVal = getRowTime24(tr, 'out');
+        if (!inVal || !outVal) return;
+
+        const isLeave = tr.querySelector('.chk-leave').checked;
+        const leaveHoursVal = tr.querySelector('.select-leave-hours').value;
+        if (isLeave && leaveHoursVal === 'all') {
+            tr.querySelector('.input-hours').value = '';
+            tr.querySelector('.input-mins').value = '';
+            return;
+        }
+
+        const weekDay = parseInt(tr.dataset.weekday);
+        const isWeekend = (weekDay === 0 || weekDay === 6);
+        let baseShiftMins = isWeekend ? 0 : FIXED_SHIFT_MINS;
+        if (isLeave && leaveHoursVal !== 'all') {
+            const leaveDeductMins = (parseInt(leaveHoursVal, 10) || 0) * 60;
+            baseShiftMins = Math.max(0, baseShiftMins - leaveDeductMins);
+        }
+
+        const [inH, inM] = inVal.split(':').map(Number);
+        const [outH, outM] = outVal.split(':').map(Number);
+        const inTotal = inH * 60 + inM;
+        let outTotal = outH * 60 + outM;
+        if (outTotal < inTotal) outTotal += 1440; // 支援跨日下班
+
+        const otMins = Math.max(0, outTotal - (inTotal + baseShiftMins));
+        if (otMins > 0) {
+            tr.querySelector('.input-hours').value = Math.floor(otMins / 60);
+            tr.querySelector('.input-mins').value = otMins % 60;
+            tr.querySelector('.chk-no-ot').checked = false;
+            applyRowHighlightClass(tr);
+        } else {
+            tr.querySelector('.input-hours').value = '';
+            tr.querySelector('.input-mins').value = '';
+        }
+    }
+
+    function clearPunchTime(dateStr, type, e = null) {
         if (e && e.stopPropagation) e.stopPropagation();
         const tr = document.getElementById(`row-${dateStr}`);
         if (!tr) return;
-        tr.querySelector('.punch-hh').value = ''; tr.querySelector('.punch-mm').value = ''; tr.querySelector('.select-ampm').value = 'AM';
-        updateClearPunchBtnVisibility(tr);
-        if (activePickerDate === dateStr) closeTimePopover();
+        const prefix = type === 'out' ? 'punch-out' : 'punch';
+        tr.querySelector(`.${prefix}-hh`).value = '';
+        tr.querySelector(`.${prefix}-mm`).value = '';
+        tr.querySelector(`.select-${prefix}-ampm`).value = (type === 'out') ? 'PM' : 'AM';
+        updateClearPunchBtnVisibility(tr, type);
+        if (activePickerDate === dateStr && activePickerType === type) closeTimePopover();
+        if (type === 'out') {
+            tr.querySelector('.input-hours').value = '';
+            tr.querySelector('.input-mins').value = '';
+        }
         onRowChange(dateStr, null);
     }
-    function updateClearPunchBtnVisibility(tr) {
-        const btn = tr.querySelector('.btn-clear-punch');
-        if (btn) btn.style.visibility = (tr.querySelector('.punch-hh').value.trim() !== '' || tr.querySelector('.punch-mm').value.trim() !== '') ? 'visible' : 'hidden';
+
+    function updateClearPunchBtnVisibility(tr, type) {
+        const prefix = type === 'out' ? 'punch-out' : 'punch';
+        const btn = tr.querySelector(`.btn-clear-${prefix}`);
+        if (btn) {
+            const hasVal = tr.querySelector(`.${prefix}-hh`).value.trim() !== '' || tr.querySelector(`.${prefix}-mm`).value.trim() !== '';
+            btn.style.visibility = hasVal ? 'visible' : 'hidden';
+        }
     }
-    function onAmpmSelectChange(dateStr) {
-        const tr = document.getElementById(`row-${dateStr}`), ampm = tr.querySelector('.select-ampm').value, hhInput = tr.querySelector('.punch-hh');
+
+    function onAmpmSelectChange(dateStr, type) {
+        const tr = document.getElementById(`row-${dateStr}`);
+        const prefix = type === 'out' ? 'punch-out' : 'punch';
+        const ampm = tr.querySelector(`.select-${prefix}-ampm`).value;
+        const hhInput = tr.querySelector(`.${prefix}-hh`);
         if (hhInput.value.trim() !== '') {
             let h = parseInt(hhInput.value, 10) || 0;
             if (ampm === 'PM' && h >= 1 && h <= 11) hhInput.value = String(h + 12).padStart(2, '0');
             else if (ampm === 'AM' && h >= 13 && h <= 23) hhInput.value = String(h - 12).padStart(2, '0');
         }
-        if (activePickerDate === dateStr) renderTimePopover();
+        if (activePickerDate === dateStr && activePickerType === type) renderTimePopover();
+        syncOvertimeFromActualOut(tr);
         onRowChange(dateStr, null);
     }
-    function onTimePartInput(dateStr, part, inputEl) {
+
+    function onTimePartInput(dateStr, type, part, inputEl) {
         let digits = inputEl.value.replace(/\D/g, '').slice(0, 2);
         inputEl.value = digits;
         const tr = document.getElementById(`row-${dateStr}`);
-        updateClearPunchBtnVisibility(tr);
+        const prefix = type === 'out' ? 'punch-out' : 'punch';
+        updateClearPunchBtnVisibility(tr, type);
         if (part === 'hh' && digits.length === 2) {
             let h = Math.min(23, parseInt(digits, 10));
             inputEl.value = String(h).padStart(2, '0');
-            tr.querySelector('.select-ampm').value = h >= 12 ? 'PM' : 'AM';
-            const mmInput = tr.querySelector('.punch-mm'); mmInput.focus(); mmInput.select();
+            tr.querySelector(`.select-${prefix}-ampm`).value = h >= 12 ? 'PM' : 'AM';
+            const mmInput = tr.querySelector(`.${prefix}-mm`); mmInput.focus(); mmInput.select();
         } else if (part === 'mm' && digits.length === 2) {
             inputEl.value = String(Math.min(59, parseInt(digits, 10))).padStart(2, '0');
         }
-        if (activePickerDate === dateStr) renderTimePopover();
+        if (activePickerDate === dateStr && activePickerType === type) renderTimePopover();
+        syncOvertimeFromActualOut(tr);
         onRowChange(dateStr, null);
     }
-    function onTimePartBlur(dateStr, part, inputEl) {
-        const tr = document.getElementById(`row-${dateStr}`), hhInput = tr.querySelector('.punch-hh'), mmInput = tr.querySelector('.punch-mm');
-        updateClearPunchBtnVisibility(tr);
-        if (inputEl.value.trim() === '') { onRowChange(dateStr, null); return; }
+
+    function onTimePartBlur(dateStr, type, part, inputEl) {
+        const tr = document.getElementById(`row-${dateStr}`);
+        const prefix = type === 'out' ? 'punch-out' : 'punch';
+        const hhInput = tr.querySelector(`.${prefix}-hh`), mmInput = tr.querySelector(`.${prefix}-mm`);
+        updateClearPunchBtnVisibility(tr, type);
+        if (inputEl.value.trim() === '') {
+            syncOvertimeFromActualOut(tr);
+            onRowChange(dateStr, null);
+            return;
+        }
         if (part === 'hh') {
             let h = Math.max(0, Math.min(23, parseInt(hhInput.value, 10) || 0));
-            hhInput.value = String(h).padStart(2, '0'); tr.querySelector('.select-ampm').value = h >= 12 ? 'PM' : 'AM';
+            hhInput.value = String(h).padStart(2, '0');
+            tr.querySelector(`.select-${prefix}-ampm`).value = h >= 12 ? 'PM' : 'AM';
             if (mmInput.value.trim() === '') mmInput.value = '00';
         } else {
             let m = Math.max(0, Math.min(59, parseInt(mmInput.value, 10) || 0));
             mmInput.value = String(m).padStart(2, '0');
-            if (hhInput.value.trim() === '') hhInput.value = tr.querySelector('.select-ampm').value === 'PM' ? '13' : '08';
+            if (hhInput.value.trim() === '') hhInput.value = tr.querySelector(`.select-${prefix}-ampm`).value === 'PM' ? (type === 'out' ? '18' : '13') : '08';
         }
-        updateClearPunchBtnVisibility(tr); onRowChange(dateStr, null);
+        updateClearPunchBtnVisibility(tr, type);
+        syncOvertimeFromActualOut(tr);
+        onRowChange(dateStr, null);
     }
-    function openTimePopover(dateStr, e = null) {
+
+    function openTimePopover(dateStr, type, e = null) {
         if (e && e.stopPropagation) e.stopPropagation();
-        const isSameRow = (activePickerDate === dateStr);
+        const isSameTarget = (activePickerDate === dateStr && activePickerType === type);
         document.querySelectorAll('.custom-time-box.active-picker').forEach(el => el.classList.remove('active-picker'));
         const tr = document.getElementById(`row-${dateStr}`);
         if (!tr) return;
-        const timeBox = tr.querySelector('.custom-time-box');
-        timeBox.classList.add('active-picker'); activePickerDate = dateStr;
-        if (!isSameRow) pickerViewMode = 'spinner';
+        const timeBox = tr.querySelector(type === 'out' ? '.time-box-out' : '.time-box-in');
+        timeBox.classList.add('active-picker');
+        activePickerDate = dateStr;
+        activePickerType = type;
+        if (!isSameTarget) pickerViewMode = 'spinner';
         const popover = document.getElementById('timePopover');
         renderTimePopover(); popover.style.display = 'block'; positionTimePopover(timeBox);
     }
+
     function positionTimePopover(timeBox) {
         const popover = document.getElementById('timePopover');
         if (!timeBox || popover.style.display === 'none') return;
@@ -542,25 +618,36 @@
         if (leftPos + popWidth > document.documentElement.clientWidth + scrollX - 10) leftPos = Math.max(10, document.documentElement.clientWidth + scrollX - popWidth - 12);
         popover.style.top = `${topPos}px`; popover.style.left = `${leftPos}px`;
     }
+
     function closeTimePopover() {
         activePickerDate = null; pickerViewMode = 'spinner';
         const popover = document.getElementById('timePopover');
         if (popover) popover.style.display = 'none';
         document.querySelectorAll('.custom-time-box.active-picker').forEach(el => el.classList.remove('active-picker'));
     }
+
     function switchPickerMode(mode) {
         pickerViewMode = mode; renderTimePopover();
-        if (activePickerDate) { const tr = document.getElementById(`row-${activePickerDate}`); if (tr) positionTimePopover(tr.querySelector('.custom-time-box')); }
+        if (activePickerDate) {
+            const tr = document.getElementById(`row-${activePickerDate}`);
+            if (tr) positionTimePopover(tr.querySelector(activePickerType === 'out' ? '.time-box-out' : '.time-box-in'));
+        }
     }
+
     function renderTimePopover() {
         if (!activePickerDate) return;
         const tr = document.getElementById(`row-${activePickerDate}`);
         if (!tr) return;
-        const isPm = tr.querySelector('.select-ampm').value === 'PM', hhVal = tr.querySelector('.punch-hh').value, mmVal = tr.querySelector('.punch-mm').value;
-        const curH = hhVal !== '' ? parseInt(hhVal, 10) : (isPm ? 13 : 8), curM = mmVal !== '' ? parseInt(mmVal, 10) : 0;
+        const prefix = activePickerType === 'out' ? 'punch-out' : 'punch';
+        const isPm = tr.querySelector(`.select-${prefix}-ampm`).value === 'PM';
+        const hhVal = tr.querySelector(`.${prefix}-hh`).value, mmVal = tr.querySelector(`.${prefix}-mm`).value;
+        const defaultH = isPm ? (activePickerType === 'out' ? 18 : 13) : 8;
+        const curH = hhVal !== '' ? parseInt(hhVal, 10) : defaultH, curM = mmVal !== '' ? parseInt(mmVal, 10) : 0;
         const hStr = String(curH).padStart(2, '0'), mStr = String(curM).padStart(2, '0'), popover = document.getElementById('timePopover');
+        const clearLabel = activePickerType === 'out' ? '🧹 清除下班時間' : '🧹 清除上班時間';
+
         if (pickerViewMode === 'spinner') {
-            popover.innerHTML = `<div class="tp-spinner-view"><button type="button" class="tp-arrow-btn" onclick="stepPickerTime('hh', 1)">▲</button><div></div><button type="button" class="tp-arrow-btn" onclick="stepPickerTime('mm', 1)">▲</button><div class="tp-big-num" onclick="switchPickerMode('hours')">${hStr}</div><div style="font-weight:800;">:</div><div class="tp-big-num" onclick="switchPickerMode('mins')">${mStr}</div><button type="button" class="tp-arrow-btn" onclick="stepPickerTime('hh', -1)">▼</button><div></div><button type="button" class="tp-arrow-btn" onclick="stepPickerTime('mm', -1)">▼</button></div><button type="button" class="tp-clear-btn" onclick="clearPunchTime('${activePickerDate}', event)">🧹 清除上班時間</button>`;
+            popover.innerHTML = `<div class="tp-spinner-view"><button type="button" class="tp-arrow-btn" onclick="stepPickerTime('hh', 1)">▲</button><div></div><button type="button" class="tp-arrow-btn" onclick="stepPickerTime('mm', 1)">▲</button><div class="tp-big-num" onclick="switchPickerMode('hours')">${hStr}</div><div style="font-weight:800;">:</div><div class="tp-big-num" onclick="switchPickerMode('mins')">${mStr}</div><button type="button" class="tp-arrow-btn" onclick="stepPickerTime('hh', -1)">▼</button><div></div><button type="button" class="tp-arrow-btn" onclick="stepPickerTime('mm', -1)">▼</button></div><button type="button" class="tp-clear-btn" onclick="clearPunchTime('${activePickerDate}', '${activePickerType}', event)">${clearLabel}</button>`;
         } else if (pickerViewMode === 'hours') {
             let html = `<div class="tp-grid-view">`;
             for (let h = 0; h < 24; h++) { const s = String(h).padStart(2, '0'); html += `<div class="${(h === curH && hhVal !== '') ? 'tp-grid-item selected' : 'tp-grid-item'}" onclick="pickGridValue('hh', ${h})">${s}</div>`; }
@@ -571,27 +658,41 @@
             popover.innerHTML = html + `</div>`;
         }
     }
+
     function stepPickerTime(part, delta) {
         if (!activePickerDate) return;
-        const tr = document.getElementById(`row-${activePickerDate}`), isPm = tr.querySelector('.select-ampm').value === 'PM';
-        const hhInput = tr.querySelector('.punch-hh'), mmInput = tr.querySelector('.punch-mm');
-        let curH = hhInput.value !== '' ? parseInt(hhInput.value, 10) : (isPm ? 13 : 8), curM = mmInput.value !== '' ? parseInt(mmInput.value, 10) : 0;
+        const tr = document.getElementById(`row-${activePickerDate}`);
+        const prefix = activePickerType === 'out' ? 'punch-out' : 'punch';
+        const isPm = tr.querySelector(`.select-${prefix}-ampm`).value === 'PM';
+        const hhInput = tr.querySelector(`.${prefix}-hh`), mmInput = tr.querySelector(`.${prefix}-mm`);
+        const defaultH = isPm ? (activePickerType === 'out' ? 18 : 13) : 8;
+        let curH = hhInput.value !== '' ? parseInt(hhInput.value, 10) : defaultH, curM = mmInput.value !== '' ? parseInt(mmInput.value, 10) : 0;
         if (part === 'hh') curH = (curH + delta + 24) % 24; else curM = (curM + delta + 60) % 60;
         hhInput.value = String(curH).padStart(2, '0'); mmInput.value = String(curM).padStart(2, '0');
-        tr.querySelector('.select-ampm').value = curH >= 12 ? 'PM' : 'AM';
-        updateClearPunchBtnVisibility(tr); renderTimePopover(); onRowChange(activePickerDate, null);
+        tr.querySelector(`.select-${prefix}-ampm`).value = curH >= 12 ? 'PM' : 'AM';
+        updateClearPunchBtnVisibility(tr, activePickerType);
+        renderTimePopover();
+        syncOvertimeFromActualOut(tr);
+        onRowChange(activePickerDate, null);
     }
+
     function pickGridValue(part, val) {
         if (!activePickerDate) return;
-        const tr = document.getElementById(`row-${activePickerDate}`), isPm = tr.querySelector('.select-ampm').value === 'PM';
-        const hhInput = tr.querySelector('.punch-hh'), mmInput = tr.querySelector('.punch-mm');
-        if (hhInput.value === '') hhInput.value = isPm ? '13' : '08';
+        const tr = document.getElementById(`row-${activePickerDate}`);
+        const prefix = activePickerType === 'out' ? 'punch-out' : 'punch';
+        const isPm = tr.querySelector(`.select-${prefix}-ampm`).value === 'PM';
+        const hhInput = tr.querySelector(`.${prefix}-hh`), mmInput = tr.querySelector(`.${prefix}-mm`);
+        if (hhInput.value === '') hhInput.value = isPm ? (activePickerType === 'out' ? '18' : '13') : '08';
         if (mmInput.value === '') mmInput.value = '00';
-        if (part === 'hh') { hhInput.value = String(val).padStart(2, '0'); tr.querySelector('.select-ampm').value = val >= 12 ? 'PM' : 'AM'; }
+        if (part === 'hh') { hhInput.value = String(val).padStart(2, '0'); tr.querySelector(`.select-${prefix}-ampm`).value = val >= 12 ? 'PM' : 'AM'; }
         else { mmInput.value = String(val).padStart(2, '0'); }
-        updateClearPunchBtnVisibility(tr); pickerViewMode = 'spinner'; renderTimePopover();
-        positionTimePopover(tr.querySelector('.custom-time-box')); onRowChange(activePickerDate, null);
+        updateClearPunchBtnVisibility(tr, activePickerType);
+        pickerViewMode = 'spinner'; renderTimePopover();
+        positionTimePopover(tr.querySelector(activePickerType === 'out' ? '.time-box-out' : '.time-box-in'));
+        syncOvertimeFromActualOut(tr);
+        onRowChange(activePickerDate, null);
     }
+
     document.addEventListener('click', (e) => {
         const popover = document.getElementById('timePopover');
         if (popover && popover.style.display !== 'none' && !popover.contains(e.target) && !e.target.closest('.custom-time-box')) closeTimePopover();
@@ -660,14 +761,18 @@
             const dateObj = new Date(year, month - 1, day), weekDay = dateObj.getDay();
             const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
             const defaultIsWork = (weekDay >= 1 && weekDay <= 5), existingDay = (savedData.days && savedData.days[dateStr]) || {};
-            const parsedPunch = parsePunchInValue(existingDay.punchIn || ''), isLeave = Boolean(existingDay.isLeave);
+            const parsedIn = parseTimeValue(existingDay.punchIn || '', 'AM');
+            const parsedOut = parseTimeValue(existingDay.punchOut || '', 'PM');
+            const isLeave = Boolean(existingDay.isLeave);
             const rowData = {
                 isWork: existingDay.isWork !== undefined ? existingDay.isWork : defaultIsWork, isLeave: isLeave,
                 leaveHours: existingDay.leaveHours || 'all', isNoOt: Boolean(existingDay.isNoOt),
-                ampm: parsedPunch.ampm, punchHh: parsedPunch.hh, punchMm: parsedPunch.mm,
+                ampmIn: parsedIn.ampm, punchHh: parsedIn.hh, punchMm: parsedIn.mm,
+                ampmOut: parsedOut.ampm, punchOutHh: parsedOut.hh, punchOutMm: parsedOut.mm,
                 hours: existingDay.hours || '', mins: existingDay.mins || '', note: existingDay.note || ''
             };
-            const hasPunchVal = Boolean(rowData.punchHh || rowData.punchMm);
+            const hasInVal = Boolean(rowData.punchHh || rowData.punchMm);
+            const hasOutVal = Boolean(rowData.punchOutHh || rowData.punchOutMm);
             const tr = document.createElement('tr');
             tr.id = `row-${dateStr}`; tr.dataset.date = dateStr; tr.dataset.weekday = weekDay;
             tr.innerHTML = `
@@ -675,19 +780,31 @@
                 <td class="checkbox-cell"><input type="checkbox" class="chk-work" ${rowData.isWork ? 'checked' : ''} onchange="onRowChange('${dateStr}', event)"></td>
                 <td class="checkbox-cell"><div class="leave-control-group"><input type="checkbox" class="chk-leave" ${rowData.isLeave ? 'checked' : ''} onchange="onRowChange('${dateStr}', event)"><select class="select-leave-hours" style="display: ${rowData.isLeave ? 'inline-block' : 'none'};" onchange="onLeaveHoursChange('${dateStr}')">${buildLeaveHoursOptions(rowData.leaveHours)}</select></div></td>
                 <td class="checkbox-cell"><input type="checkbox" class="chk-no-ot" ${rowData.isNoOt ? 'checked' : ''} onchange="onRowChange('${dateStr}', event)"></td>
-                <td><div class="punch-control-group"><select class="select-ampm" onchange="onAmpmSelectChange('${dateStr}')"><option value="AM" ${rowData.ampm === 'AM' ? 'selected' : ''}>上午</option><option value="PM" ${rowData.ampm === 'PM' ? 'selected' : ''}>下午</option></select><div class="custom-time-box" onclick="openTimePopover('${dateStr}', event)"><input type="text" inputmode="numeric" class="time-part-input punch-hh" maxlength="2" placeholder="--" value="${rowData.punchHh}" onclick="openTimePopover('${dateStr}', event)" onfocus="this.select(); openTimePopover('${dateStr}', event)" oninput="onTimePartInput('${dateStr}', 'hh', this)" onblur="onTimePartBlur('${dateStr}', 'hh', this)"><span class="time-colon">:</span><input type="text" inputmode="numeric" class="time-part-input punch-mm" maxlength="2" placeholder="--" value="${rowData.punchMm}" onclick="openTimePopover('${dateStr}', event)" onfocus="this.select(); openTimePopover('${dateStr}', event)" oninput="onTimePartInput('${dateStr}', 'mm', this)" onblur="onTimePartBlur('${dateStr}', 'mm', this)"><button type="button" class="btn-clear-punch" title="清除上班時間" style="visibility: ${hasPunchVal ? 'visible' : 'hidden'};" onclick="clearPunchTime('${dateStr}', event)">✕</button></div></div></td>
+                <td><div class="punch-control-group"><select class="select-punch-ampm select-ampm" onchange="onAmpmSelectChange('${dateStr}', 'in')"><option value="AM" ${rowData.ampmIn === 'AM' ? 'selected' : ''}>上午</option><option value="PM" ${rowData.ampmIn === 'PM' ? 'selected' : ''}>下午</option></select><div class="custom-time-box time-box-in" onclick="openTimePopover('${dateStr}', 'in', event)"><input type="text" inputmode="numeric" class="time-part-input punch-hh" maxlength="2" placeholder="--" value="${rowData.punchHh}" onclick="openTimePopover('${dateStr}', 'in', event)" onfocus="this.select(); openTimePopover('${dateStr}', 'in', event)" oninput="onTimePartInput('${dateStr}', 'in', 'hh', this)" onblur="onTimePartBlur('${dateStr}', 'in', 'hh', this)"><span class="time-colon">:</span><input type="text" inputmode="numeric" class="time-part-input punch-mm" maxlength="2" placeholder="--" value="${rowData.punchMm}" onclick="openTimePopover('${dateStr}', 'in', event)" onfocus="this.select(); openTimePopover('${dateStr}', 'in', event)" oninput="onTimePartInput('${dateStr}', 'in', 'mm', this)" onblur="onTimePartBlur('${dateStr}', 'in', 'mm', this)"><button type="button" class="btn-clear-punch btn-clear-punch-in" title="清除上班時間" style="visibility: ${hasInVal ? 'visible' : 'hidden'};" onclick="clearPunchTime('${dateStr}', 'in', event)">✕</button></div></div></td>
+                <td><div class="punch-control-group"><select class="select-punch-out-ampm select-ampm" onchange="onAmpmSelectChange('${dateStr}', 'out')"><option value="AM" ${rowData.ampmOut === 'AM' ? 'selected' : ''}>上午</option><option value="PM" ${rowData.ampmOut === 'PM' ? 'selected' : ''}>下午</option></select><div class="custom-time-box time-box-out" onclick="openTimePopover('${dateStr}', 'out', event)"><input type="text" inputmode="numeric" class="time-part-input punch-out-hh" maxlength="2" placeholder="--" value="${rowData.punchOutHh}" onclick="openTimePopover('${dateStr}', 'out', event)" onfocus="this.select(); openTimePopover('${dateStr}', 'out', event)" oninput="onTimePartInput('${dateStr}', 'out', 'hh', this)" onblur="onTimePartBlur('${dateStr}', 'out', 'hh', this)"><span class="time-colon">:</span><input type="text" inputmode="numeric" class="time-part-input punch-out-mm" maxlength="2" placeholder="--" value="${rowData.punchOutMm}" onclick="openTimePopover('${dateStr}', 'out', event)" onfocus="this.select(); openTimePopover('${dateStr}', 'out', event)" oninput="onTimePartInput('${dateStr}', 'out', 'mm', this)" onblur="onTimePartBlur('${dateStr}', 'out', 'mm', this)"><button type="button" class="btn-clear-punch btn-clear-punch-out" title="清除下班時間" style="visibility: ${hasOutVal ? 'visible' : 'hidden'};" onclick="clearPunchTime('${dateStr}', 'out', event)">✕</button></div></div></td>
                 <td class="off-time-col"><span class="off-time-empty">--:--</span></td>
-                <td><div class="time-input-group"><input type="number" class="input-hours" min="0" max="24" placeholder="0" value="${rowData.hours}" onchange="onRowChange('${dateStr}', event)"> 時<input type="number" class="input-mins" min="0" max="59" placeholder="0" value="${rowData.mins}" onchange="onRowChange('${dateStr}', event)"> 分</div></td>
+                <td><div class="time-input-group"><input type="number" class="input-hours" min="0" max="24" placeholder="0" value="${rowData.hours}" onchange="onManualOtInput('${dateStr}')"> 時<input type="number" class="input-mins" min="0" max="59" placeholder="0" value="${rowData.mins}" onchange="onManualOtInput('${dateStr}')"> 分</div></td>
                 <td class="status-col"><span class="status-badge badge-off">未安排</span></td>
                 <td><button class="btn-delete" title="清除此天加班時間" onclick="clearRow('${dateStr}')">🗑️</button></td>
                 <td class="col-note"><div class="note-input-wrapper"><input type="text" class="input-note" placeholder="輸入備註..." value="${escapeHtml(rowData.note)}" oninput="saveData(true)"><button type="button" class="btn-mini-del" title="清除此天備註" onclick="clearRowNote('${dateStr}')">✕</button></div></td>
             `;
-            applyRowHighlightClass(tr); tbody.appendChild(tr);
+            applyRowHighlightClass(tr);
+            tbody.appendChild(tr);
         }
         calculateOvertime(shouldSyncToCloud);
     }
 
-    function onLeaveHoursChange(dateStr) { applyRowHighlightClass(document.getElementById(`row-${dateStr}`)); calculateOvertime(true); }
+    function onManualOtInput(dateStr) {
+        onRowChange(dateStr, null);
+    }
+
+    function onLeaveHoursChange(dateStr) {
+        const tr = document.getElementById(`row-${dateStr}`);
+        applyRowHighlightClass(tr);
+        syncOvertimeFromActualOut(tr);
+        calculateOvertime(true);
+    }
+
     function onRowChange(dateStr, e) {
         const tr = document.getElementById(`row-${dateStr}`), chkWork = tr.querySelector('.chk-work'), chkLeave = tr.querySelector('.chk-leave'), chkNoOt = tr.querySelector('.chk-no-ot');
         if (e && e.target) {
@@ -696,10 +813,22 @@
             else if (e.target.classList.contains('chk-work') && chkWork.checked) { chkLeave.checked = false; chkNoOt.checked = false; }
         }
         tr.querySelector('.select-leave-hours').style.display = chkLeave.checked ? 'inline-block' : 'none';
-        applyRowHighlightClass(tr); calculateOvertime(true);
+        applyRowHighlightClass(tr);
+        if (e && e.target && e.target.classList.contains('chk-leave')) syncOvertimeFromActualOut(tr);
+        calculateOvertime(true);
     }
+
     function clearRowNote(dateStr) { const n = document.getElementById(`row-${dateStr}`).querySelector('.input-note'); n.value = ''; n.focus(); saveData(true); }
-    function clearRow(dateStr) { const tr = document.getElementById(`row-${dateStr}`); tr.querySelector('.input-hours').value = ''; tr.querySelector('.input-mins').value = ''; onRowChange(dateStr, null); }
+    function clearRow(dateStr) {
+        const tr = document.getElementById(`row-${dateStr}`);
+        tr.querySelector('.input-hours').value = '';
+        tr.querySelector('.input-mins').value = '';
+        tr.querySelector('.punch-out-hh').value = '';
+        tr.querySelector('.punch-out-mm').value = '';
+        updateClearPunchBtnVisibility(tr, 'out');
+        onRowChange(dateStr, null);
+    }
+
     function clearMonthData() {
         closeTimePopover();
         const ym = document.getElementById('yearMonth').value;
@@ -718,8 +847,9 @@
             daysData[tr.dataset.date] = {
                 isWork: tr.querySelector('.chk-work').checked, isLeave: tr.querySelector('.chk-leave').checked,
                 leaveHours: tr.querySelector('.select-leave-hours').value, isNoOt: tr.querySelector('.chk-no-ot').checked,
-                punchIn: getRowPunchIn24(tr), hours: tr.querySelector('.input-hours').value,
-                mins: tr.querySelector('.input-mins').value, note: tr.querySelector('.input-note').value
+                punchIn: getRowTime24(tr, 'in'), punchOut: getRowTime24(tr, 'out'),
+                hours: tr.querySelector('.input-hours').value, mins: tr.querySelector('.input-mins').value,
+                note: tr.querySelector('.input-note').value
             };
         });
         const memoItems = getMemoItems();
@@ -732,9 +862,20 @@
     }
 
     function updateRowOffTime(tr, effectiveOtMins) {
-        const offTimeCol = tr.querySelector('.off-time-col'), isLeave = tr.querySelector('.chk-leave').checked, leaveHoursVal = tr.querySelector('.select-leave-hours').value, punchInVal = getRowPunchIn24(tr);
+        const offTimeCol = tr.querySelector('.off-time-col'), isLeave = tr.querySelector('.chk-leave').checked, leaveHoursVal = tr.querySelector('.select-leave-hours').value;
+        const punchInVal = getRowTime24(tr, 'in'), punchOutVal = getRowTime24(tr, 'out');
         if (isLeave && leaveHoursVal === 'all') { offTimeCol.innerHTML = `<span class="off-time-empty">休假</span>`; return; }
         if (!punchInVal) { offTimeCol.innerHTML = `<span class="off-time-empty">--:--</span>`; return; }
+
+        if (punchOutVal) {
+            const [inH, inM] = punchInVal.split(':').map(Number);
+            const [outH, outM] = punchOutVal.split(':').map(Number);
+            const outTotal = (outH * 60 + outM) < (inH * 60 + inM) ? (outH * 60 + outM + 1440) : (outH * 60 + outM);
+            const offStr = formatMinutesToClock(outTotal);
+            offTimeCol.innerHTML = effectiveOtMins > 0 ? `<span class="off-time-display has-ot">${offStr}</span>` : `<span class="off-time-display">${offStr}</span>`;
+            return;
+        }
+
         const weekDay = parseInt(tr.dataset.weekday), isWeekend = (weekDay === 0 || weekDay === 6);
         let baseShiftMins = isWeekend ? 0 : FIXED_SHIFT_MINS, leaveDeductMins = 0;
         if (isLeave && leaveHoursVal !== 'all') { leaveDeductMins = (parseInt(leaveHoursVal, 10) || 0) * 60; baseShiftMins = Math.max(0, baseShiftMins - leaveDeductMins); }
@@ -815,7 +956,7 @@
 
             const rowItems = Array.from(document.querySelectorAll('#calendarBody tr')).map(tr => {
                 const isWork = tr.querySelector('.chk-work').checked, isLeave = tr.querySelector('.chk-leave').checked, leaveHoursVal = tr.querySelector('.select-leave-hours').value;
-                const punchIn = getRowPunchIn24(tr), offTimeHtml = tr.querySelector('.off-time-col').innerHTML;
+                const punchIn = getRowTime24(tr, 'in'), offTimeHtml = tr.querySelector('.off-time-col').innerHTML;
                 const h = parseInt(tr.querySelector('.input-hours').value) || 0, m = parseInt(tr.querySelector('.input-mins').value) || 0;
                 let rowClass = isLeave ? ((leaveHoursVal === 'all') ? 'leave-row' : 'partial-leave-row') : (tr.classList.contains('no-ot-row') ? 'no-ot-row' : (tr.classList.contains('weekend-row') ? 'weekend-row' : ''));
                 let typeLabel = isLeave ? (leaveHoursVal === 'all' ? '休假(全天)' : `休假(${leaveHoursVal}時)`) : (isWork ? '加班日' : '不加班');
