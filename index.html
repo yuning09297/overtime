@@ -957,12 +957,14 @@
                 let rowClass = isLeave ? ((leaveHoursVal === 'all') ? 'leave-row' : 'partial-leave-row') : (tr.classList.contains('no-ot-row') ? 'no-ot-row' : (tr.classList.contains('weekend-row') ? 'weekend-row' : ''));
                 let typeLabel = isLeave ? (leaveHoursVal === 'all' ? '休假(全天)' : `休假(${leaveHoursVal}時)`) : (isWork ? '加班日' : '不加班');
                 let punchRangeHtml = (isLeave && leaveHoursVal === 'all') ? offTimeHtml : (punchIn ? `${punchIn} ➔ ${offTimeHtml}` : '<span style="color:#d1d5db;">-</span>');
-                const actualStr = (h > 0 || m > 0) ? `<strong>${h}時${m}分</strong>` : '<span style="color:#d1d5db;">-</span>';
-                return `<tr class="${rowClass}"><td style="text-align:center;font-weight:600;">${tr.children[0].innerText}</td><td style="text-align:center;">${tr.children[1].innerText.replace('星期','')}</td><td style="text-align:center;">${typeLabel}</td><td style="text-align:center;">${punchRangeHtml}</td><td style="text-align:center;">${actualStr}</td><td style="text-align:center;">${tr.querySelector('.status-col').innerHTML}</td><td class="note-cell">${escapeHtml(tr.querySelector('.input-note').value.trim())}</td></tr>`;
+                const mergedStatusHtml = (h > 0 || m > 0)
+                    ? `<span class="status-badge badge-done">✅ ${h}時${m}分</span>`
+                    : tr.querySelector('.status-col').innerHTML;
+                return `<tr class="${rowClass}"><td style="text-align:center;font-weight:600;">${tr.children[0].innerText}</td><td style="text-align:center;">${tr.children[1].innerText.replace('星期','')}</td><td style="text-align:center;">${typeLabel}</td><td style="text-align:center;">${punchRangeHtml}</td><td style="text-align:center;">${mergedStatusHtml}</td><td class="note-cell">${escapeHtml(tr.querySelector('.input-note').value.trim())}</td></tr>`;
             });
 
             const mid = Math.ceil(rowItems.length / 2);
-            const tableHeaderHtml = `<thead><tr><th style="width:48px;">日期</th><th style="width:34px;">週</th><th style="width:72px;">狀態</th><th style="width:124px;">上班 ➔ 下班</th><th style="width:72px;">實際加班</th><th style="width:124px;">系統規劃</th><th>📝 備註</th></tr></thead>`;
+            const tableHeaderHtml = `<thead><tr><th style="width:48px;">日期</th><th style="width:34px;">週</th><th style="width:72px;">狀態</th><th style="width:124px;">上班 ➔ 下班</th><th style="width:130px;">加班時數 / 規劃</th><th>📝 備註</th></tr></thead>`;
             const now = new Date();
             const exportTime = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
 
