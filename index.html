@@ -287,7 +287,7 @@
 
 <script>
     const FIXED_SHIFT_MINS = 9 * 60;
-    const SYNC_PROXY_URL = '/.netlify/functions/sync';
+    const SYNC_PROXY_URL = 'https://strong-travesseiro-75adac.netlify.app/.netlify/functions/sync';
     const THEME_CONFIG = {
         purple: { title: '💜 加班時數計算 🔮', icon: '💜', exportBg: '#faf5ff' },
         yellow: { title: '☀️ 加班時數計算 🍌', icon: '☀️', exportBg: '#fffbeb' },
@@ -364,7 +364,7 @@
         try {
             const resp = await fetch(`${SYNC_PROXY_URL}?month=${encodeURIComponent(ym)}&t=${Date.now()}`, { cache: 'no-store' });
             if (!resp.ok) {
-                setSyncStatus('error', resp.status === 404 ? '⚠️ 找不到中繼程式（請確認 netlify/functions/sync.js）' : `⚠️ 雲端中繼異常（代碼 ${resp.status}）`);
+                setSyncStatus('error', resp.status === 404 ? '⚠️ 找不到中繼程式' : `⚠️ 雲端中繼異常（代碼 ${resp.status}）`);
                 return;
             }
             const cloudObj = await resp.json();
@@ -469,7 +469,6 @@
         return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
     }
 
-    /* 根據上班打卡與實際下班時間，自動計算並填入實際加班時數 */
     function syncOvertimeFromActualOut(tr) {
         const inVal = getRowTime24(tr, 'in'), outVal = getRowTime24(tr, 'out');
         if (!inVal || !outVal) return;
@@ -494,7 +493,7 @@
         const [outH, outM] = outVal.split(':').map(Number);
         const inTotal = inH * 60 + inM;
         let outTotal = outH * 60 + outM;
-        if (outTotal < inTotal) outTotal += 1440; // 支援跨日下班
+        if (outTotal < inTotal) outTotal += 1440;
 
         const otMins = Math.max(0, outTotal - (inTotal + baseShiftMins));
         if (otMins > 0) {
@@ -794,10 +793,7 @@
         calculateOvertime(shouldSyncToCloud);
     }
 
-    function onManualOtInput(dateStr) {
-        onRowChange(dateStr, null);
-    }
-
+    function onManualOtInput(dateStr) { onRowChange(dateStr, null); }
     function onLeaveHoursChange(dateStr) {
         const tr = document.getElementById(`row-${dateStr}`);
         applyRowHighlightClass(tr);
