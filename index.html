@@ -211,8 +211,8 @@
 
     <div class="cloud-sync-bar">
         <div class="cloud-status-group">
-            <span class="sync-dot" id="syncDot"></span>
-            <span id="syncStatusText">🔥 正在檢查雲端最新資料...</span>
+            <span class="sync-dot syncing" id="syncDot"></span>
+            <span id="syncStatusText">🔥 正在連線至即時雲端資料庫...</span>
         </div>
         <div class="cloud-actions-group">
             <input type="file" id="importJsonFile" accept=".json" style="display:none;" onchange="handleImportJson(event)">
@@ -285,9 +285,25 @@
 <div id="timePopover" class="time-popover" onclick="event.stopPropagation()"></div>
 <div id="exportWrapper"></div>
 
-<script>
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getDatabase, ref, onValue, set, get } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDczhzbLPqihr4f5ZduyRcxnwLdzcGz3Zo",
+        authDomain: "court-schedule-sync.firebaseapp.com",
+        databaseURL: "https://court-schedule-sync-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "court-schedule-sync",
+        storageBucket: "court-schedule-sync.firebasestorage.app",
+        messagingSenderId: "373163719335",
+        appId: "1:373163719335:web:a23d2d295ba24171853982",
+        measurementId: "G-YKD4G86WR9"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
     const FIXED_SHIFT_MINS = 9 * 60;
-    const SYNC_PROXY_URL = 'https://overtime-gilt.vercel.app/api/sync';
     const THEME_CONFIG = {
         purple: { title: '💜 加班時數計算 🔮', icon: '💜', exportBg: '#faf5ff' },
         yellow: { title: '☀️ 加班時數計算 🍌', icon: '☀️', exportBg: '#fffbeb' },
@@ -296,6 +312,7 @@
     };
 
     let cloudPushTimer = null, isSyncingFromCloud = false, lastLocalEditTime = 0, hasUserEditedThisSession = false;
+    let unsubscribeMonthListener = null;
 
     function setSyncStatus(state, text) {
         const dot = document.getElementById('syncDot'), label = document.getElementById('syncStatusText');
@@ -303,7 +320,94 @@
         if (label) label.innerText = text;
     }
 
-    function exportAllBackupJson() {
+    function connectMonthRealtime(ym, forceOverride = false) {
+        if (!ym) return;
+        if (unsubscribeMonthListener) {
+            unsubscribeMonthListener();
+            unsubscribeMonthListener = null;
+        }
+        setSyncStatus('syncing', '🔥 正在連線至即時雲端資料庫...');
+        const monthRef = ref(db, `overtime_months/${ym}`);
+
+        unsubscribeMonthListener = onValue(monthRef, (snapshot) => {
+            if (!forceOverride && Date.now() - lastLocalEditTime < 1500) return;
+
+            const cloudObj = snapshot.val();
+            const localRaw = localStorage.getItem(getStorageKey());
+            const localObj = localRaw ? JSON.parse(localRaw) : null;
+            const cloudTime = (cloudObj && cloudObj.updatedAt) ? Number(cloudObj.updatedAt) : 0;
+            const localTime = (localObj && localObj.updatedAt) ? Number(localObj.updatedAt) : 0;
+
+            if (cloudObj && (forceOverride || !hasUserEditedThisSession || cloudTime >= localTime)) {
+                isSyncingFromCloud = true;
+                try {
+                    localStorage.setItem(getStorageKey(), JSON.stringify(cloudObj));
+                    generateCalendar(false);
+                    const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+                    setSyncStatus('', `🔥 雲端已即時同步（${nowStr}）`);
+                } finally {
+                    isSyncingFromCloud = false;
+                }
+            } else if (localObj && localObj.days && Object.keys(localObj.days).length > 0 && (!cloudObj || localTime > cloudTime)) {
+                pushToCloudNow();
+            } else {
+                setSyncStatus('', '🔥 已連線至即時雲端（電腦／手機雙向同步中）');
+            }
+            forceOverride = false;
+        }, (err) => {
+            console.error(err);
+            setSyncStatus('error', '⚠️ 網路連線異常，目前暫存於本機（恢復後自動同步）');
+        });
+    }
+
+    window.pullFromCloud = async function(forceOverride = false) {
+        const ym = document.getElementById('yearMonth').value;
+        if (!ym) return;
+        setSyncStatus('syncing', '🔥 正在從雲端讀取最新資料...');
+        try {
+            const snap = await get(ref(db, `overtime_months/${ym}`));
+            const cloudObj = snap.val();
+            if (cloudObj) {
+                isSyncingFromCloud = true;
+                localStorage.setItem(getStorageKey(), JSON.stringify(cloudObj));
+                generateCalendar(false);
+                isSyncingFromCloud = false;
+                const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+                setSyncStatus('', `🔥 已從雲端更新最新資料（${nowStr}）`);
+            } else {
+                const localRaw = localStorage.getItem(getStorageKey());
+                if (localRaw) await pushToCloudNow();
+                else setSyncStatus('', '🔥 已連線至即時雲端（目前無遠端舊紀錄）');
+            }
+        } catch (err) {
+            setSyncStatus('error', '⚠️ 雲端讀取失敗，目前使用本機資料');
+        }
+    };
+
+    function scheduleCloudPush() {
+        if (isSyncingFromCloud) return;
+        hasUserEditedThisSession = true;
+        lastLocalEditTime = Date.now();
+        setSyncStatus('syncing', '🔥 正在自動儲存至雲端...');
+        clearTimeout(cloudPushTimer);
+        cloudPushTimer = setTimeout(() => { pushToCloudNow(); }, 400);
+    }
+
+    async function pushToCloudNow() {
+        const ym = document.getElementById('yearMonth').value;
+        const localRaw = localStorage.getItem(getStorageKey());
+        if (!ym || !localRaw) return;
+        try {
+            const dataObj = JSON.parse(localRaw);
+            await set(ref(db, `overtime_months/${ym}`), dataObj);
+            const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+            setSyncStatus('', `🔥 雲端已即時同步（${nowStr}）`);
+        } catch (err) {
+            setSyncStatus('error', '⚠️ 離線暫存中（恢復網路後將自動同步）');
+        }
+    }
+
+    window.exportAllBackupJson = function() {
         const data = {};
         for (let i = 0; i < localStorage.length; i++) {
             const k = localStorage.key(i);
@@ -314,9 +418,9 @@
         link.href = URL.createObjectURL(blob);
         link.download = `我的加班全部紀錄備份_${new Date().toISOString().slice(0, 10)}.json`;
         document.body.appendChild(link); link.click(); document.body.removeChild(link);
-    }
+    };
 
-    function handleImportJson(event) {
+    window.handleImportJson = function(event) {
         const file = event.target.files[0];
         if (!file) return;
         const reader = new FileReader();
@@ -344,7 +448,7 @@
                 initTheme(); initYearMonth(); generateCalendar(false);
                 setSyncStatus('syncing', '🔥 正在將匯入的歷史紀錄同步至雲端...');
                 for (const [ym, dataObj] of Object.entries(monthsToPush)) {
-                    await fetch(`${SYNC_PROXY_URL}?month=${encodeURIComponent(ym)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dataObj) });
+                    await set(ref(db, `overtime_months/${ym}`), dataObj);
                 }
                 const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
                 setSyncStatus('', `🔥 已自動同步至即時雲端（${nowStr}）`);
@@ -353,74 +457,17 @@
             finally { event.target.value = ''; }
         };
         reader.readAsText(file);
-    }
+    };
 
-    async function pullFromCloud(forceOverride = false) {
-        const ym = document.getElementById('yearMonth').value;
-        if (!ym) return;
-        if (!forceOverride && Date.now() - lastLocalEditTime < 2000) return;
-        isSyncingFromCloud = true;
-        setSyncStatus('syncing', '🔥 正在從雲端讀取最新資料...');
-        try {
-            const resp = await fetch(`${SYNC_PROXY_URL}?month=${encodeURIComponent(ym)}&t=${Date.now()}`, { cache: 'no-store' });
-            if (!resp.ok) {
-                setSyncStatus('error', resp.status === 404 ? '⚠️ 找不到中繼程式（請確認 api/sync.js）' : `⚠️ 雲端中繼異常（代碼 ${resp.status}）`);
-                return;
-            }
-            const cloudObj = await resp.json();
-            const localRaw = localStorage.getItem(getStorageKey());
-            const localObj = localRaw ? JSON.parse(localRaw) : null;
-            const cloudTime = (cloudObj && cloudObj.updatedAt) ? Number(cloudObj.updatedAt) : 0;
-            const localTime = (localObj && localObj.updatedAt) ? Number(localObj.updatedAt) : 0;
-
-            if (cloudObj && (forceOverride || !hasUserEditedThisSession || cloudTime >= localTime)) {
-                localStorage.setItem(getStorageKey(), JSON.stringify(cloudObj));
-                generateCalendar(false);
-                const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
-                setSyncStatus('', `🔥 已同步最新雲端資料（${nowStr}）`);
-            } else if (hasUserEditedThisSession && localObj && localTime > cloudTime) {
-                await pushToCloudNow();
-            } else {
-                setSyncStatus('', '🔥 已連線至即時雲端（自動雙向同步中）');
-            }
-        } catch (err) {
-            setSyncStatus('error', '⚠️ 網路不穩，目前暫存於本機（恢復連線後將自動同步）');
-        } finally { isSyncingFromCloud = false; }
-    }
-
-    function scheduleCloudPush() {
-        if (isSyncingFromCloud) return;
-        hasUserEditedThisSession = true;
-        lastLocalEditTime = Date.now();
-        setSyncStatus('syncing', '🔥 正在自動儲存至雲端...');
-        clearTimeout(cloudPushTimer);
-        cloudPushTimer = setTimeout(() => { pushToCloudNow(); }, 500);
-    }
-
-    async function pushToCloudNow() {
-        const ym = document.getElementById('yearMonth').value;
-        const localRaw = localStorage.getItem(getStorageKey());
-        if (!ym || !localRaw) return;
-        try {
-            const resp = await fetch(`${SYNC_PROXY_URL}?month=${encodeURIComponent(ym)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: localRaw });
-            if (!resp.ok) { setSyncStatus('error', `⚠️ 雲端同步失敗（代碼 ${resp.status}），已暫存於本機`); return; }
-            const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
-            setSyncStatus('', `🔥 已自動同步（${nowStr}）`);
-        } catch (err) { setSyncStatus('error', '⚠️ 離線暫存中（恢復網路後將自動同步）'); }
-    }
-
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullFromCloud(false); });
-    window.addEventListener('focus', () => { pullFromCloud(false); });
-
-    function setTheme(themeName) {
+    window.setTheme = function(themeName) {
         const cfg = THEME_CONFIG[themeName] ? themeName : 'purple';
         document.documentElement.setAttribute('data-theme', cfg);
         localStorage.setItem('overtime_theme', cfg);
         document.querySelectorAll('.theme-dot-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.themeBtn === cfg));
         document.getElementById('mainTitle').innerText = THEME_CONFIG[cfg].title;
         document.getElementById('alertLeadIcon').innerText = THEME_CONFIG[cfg].icon;
-    }
-    function initTheme() { setTheme(localStorage.getItem('overtime_theme') || 'purple'); }
+    };
+    function initTheme() { window.setTheme(localStorage.getItem('overtime_theme') || 'purple'); }
 
     function initYearMonth() {
         const savedLastMonth = localStorage.getItem('last_selected_month');
@@ -429,14 +476,14 @@
     }
     function getStorageKey() { return `overtime_data_${document.getElementById('yearMonth').value}`; }
 
-    async function onMonthChange() {
+    window.onMonthChange = function() {
         closeTimePopover();
         hasUserEditedThisSession = false;
         const ym = document.getElementById('yearMonth').value;
         if (ym) localStorage.setItem('last_selected_month', ym);
         generateCalendar(false);
-        await pullFromCloud(true);
-    }
+        connectMonthRealtime(ym, true);
+    };
 
     function escapeHtml(str) { return !str ? '' : String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
     function formatMinutesToClock(totalMins) {
@@ -507,7 +554,7 @@
         }
     }
 
-    function clearPunchTime(dateStr, type, e = null) {
+    window.clearPunchTime = function(dateStr, type, e = null) {
         if (e && e.stopPropagation) e.stopPropagation();
         const tr = document.getElementById(`row-${dateStr}`);
         if (!tr) return;
@@ -522,7 +569,7 @@
             tr.querySelector('.input-mins').value = '';
         }
         onRowChange(dateStr, null);
-    }
+    };
 
     function updateClearPunchBtnVisibility(tr, type) {
         const prefix = type === 'out' ? 'punch-out' : 'punch';
@@ -533,7 +580,7 @@
         }
     }
 
-    function onAmpmSelectChange(dateStr, type) {
+    window.onAmpmSelectChange = function(dateStr, type) {
         const tr = document.getElementById(`row-${dateStr}`);
         const prefix = type === 'out' ? 'punch-out' : 'punch';
         const ampm = tr.querySelector(`.select-${prefix}-ampm`).value;
@@ -546,9 +593,9 @@
         if (activePickerDate === dateStr && activePickerType === type) renderTimePopover();
         syncOvertimeFromActualOut(tr);
         onRowChange(dateStr, null);
-    }
+    };
 
-    function onTimePartInput(dateStr, type, part, inputEl) {
+    window.onTimePartInput = function(dateStr, type, part, inputEl) {
         let digits = inputEl.value.replace(/\D/g, '').slice(0, 2);
         inputEl.value = digits;
         const tr = document.getElementById(`row-${dateStr}`);
@@ -565,9 +612,9 @@
         if (activePickerDate === dateStr && activePickerType === type) renderTimePopover();
         syncOvertimeFromActualOut(tr);
         onRowChange(dateStr, null);
-    }
+    };
 
-    function onTimePartBlur(dateStr, type, part, inputEl) {
+    window.onTimePartBlur = function(dateStr, type, part, inputEl) {
         const tr = document.getElementById(`row-${dateStr}`);
         const prefix = type === 'out' ? 'punch-out' : 'punch';
         const hhInput = tr.querySelector(`.${prefix}-hh`), mmInput = tr.querySelector(`.${prefix}-mm`);
@@ -590,9 +637,9 @@
         updateClearPunchBtnVisibility(tr, type);
         syncOvertimeFromActualOut(tr);
         onRowChange(dateStr, null);
-    }
+    };
 
-    function openTimePopover(dateStr, type, e = null) {
+    window.openTimePopover = function(dateStr, type, e = null) {
         if (e && e.stopPropagation) e.stopPropagation();
         const isSameTarget = (activePickerDate === dateStr && activePickerType === type);
         document.querySelectorAll('.custom-time-box.active-picker').forEach(el => el.classList.remove('active-picker'));
@@ -605,7 +652,7 @@
         if (!isSameTarget) pickerViewMode = 'spinner';
         const popover = document.getElementById('timePopover');
         renderTimePopover(); popover.style.display = 'block'; positionTimePopover(timeBox);
-    }
+    };
 
     function positionTimePopover(timeBox) {
         const popover = document.getElementById('timePopover');
@@ -625,13 +672,13 @@
         document.querySelectorAll('.custom-time-box.active-picker').forEach(el => el.classList.remove('active-picker'));
     }
 
-    function switchPickerMode(mode) {
+    window.switchPickerMode = function(mode) {
         pickerViewMode = mode; renderTimePopover();
         if (activePickerDate) {
             const tr = document.getElementById(`row-${activePickerDate}`);
             if (tr) positionTimePopover(tr.querySelector(activePickerType === 'out' ? '.time-box-out' : '.time-box-in'));
         }
-    }
+    };
 
     function renderTimePopover() {
         if (!activePickerDate) return;
@@ -658,7 +705,7 @@
         }
     }
 
-    function stepPickerTime(part, delta) {
+    window.stepPickerTime = function(part, delta) {
         if (!activePickerDate) return;
         const tr = document.getElementById(`row-${activePickerDate}`);
         const prefix = activePickerType === 'out' ? 'punch-out' : 'punch';
@@ -673,9 +720,9 @@
         renderTimePopover();
         syncOvertimeFromActualOut(tr);
         onRowChange(activePickerDate, null);
-    }
+    };
 
-    function pickGridValue(part, val) {
+    window.pickGridValue = function(part, val) {
         if (!activePickerDate) return;
         const tr = document.getElementById(`row-${activePickerDate}`);
         const prefix = activePickerType === 'out' ? 'punch-out' : 'punch';
@@ -690,7 +737,7 @@
         positionTimePopover(tr.querySelector(activePickerType === 'out' ? '.time-box-out' : '.time-box-in'));
         syncOvertimeFromActualOut(tr);
         onRowChange(activePickerDate, null);
-    }
+    };
 
     document.addEventListener('click', (e) => {
         const popover = document.getElementById('timePopover');
@@ -701,10 +748,10 @@
         const listEl = document.getElementById('memoList'); listEl.innerHTML = '';
         ((Array.isArray(items) && items.length > 0) ? items : ['']).forEach(text => listEl.appendChild(createMemoItemElement(text)));
     }
-    function addMemoItemAtEnd() {
+    window.addMemoItemAtEnd = function() {
         const listEl = document.getElementById('memoList'), newItem = createMemoItemElement('');
         listEl.appendChild(newItem); newItem.querySelector('.memo-item-input').focus(); saveData(true);
-    }
+    };
     function createMemoItemElement(text = '') {
         const div = document.createElement('div'); div.className = 'memo-item';
         div.innerHTML = `<span class="memo-bullet">•</span><input type="text" enterkeyhint="next" class="memo-item-input" placeholder="輸入本月記事內容..." value="${escapeHtml(text)}"><button type="button" class="btn-mini-del" title="刪除此行記事" onclick="deleteMemoItem(this)">✕</button>`;
@@ -719,12 +766,12 @@
         });
         return div;
     }
-    function deleteMemoItem(btn) {
+    window.deleteMemoItem = function(btn) {
         const listEl = document.getElementById('memoList'), item = btn.closest('.memo-item');
         if (listEl.children.length > 1) item.remove();
         else { const input = item.querySelector('.memo-item-input'); input.value = ''; input.focus(); }
         saveData(true);
-    }
+    };
     function getMemoItems() { return Array.from(document.querySelectorAll('#memoList .memo-item-input')).map(i => i.value); }
 
     function buildLeaveHoursOptions(selectedHours) {
@@ -793,15 +840,15 @@
         calculateOvertime(shouldSyncToCloud);
     }
 
-    function onManualOtInput(dateStr) { onRowChange(dateStr, null); }
-    function onLeaveHoursChange(dateStr) {
+    window.onManualOtInput = function(dateStr) { onRowChange(dateStr, null); };
+    window.onLeaveHoursChange = function(dateStr) {
         const tr = document.getElementById(`row-${dateStr}`);
         applyRowHighlightClass(tr);
         syncOvertimeFromActualOut(tr);
         calculateOvertime(true);
-    }
+    };
 
-    function onRowChange(dateStr, e) {
+    window.onRowChange = function(dateStr, e) {
         const tr = document.getElementById(`row-${dateStr}`), chkWork = tr.querySelector('.chk-work'), chkLeave = tr.querySelector('.chk-leave'), chkNoOt = tr.querySelector('.chk-no-ot');
         if (e && e.target) {
             if (e.target.classList.contains('chk-leave') && chkLeave.checked) { chkWork.checked = false; chkNoOt.checked = false; }
@@ -812,10 +859,10 @@
         applyRowHighlightClass(tr);
         if (e && e.target && e.target.classList.contains('chk-leave')) syncOvertimeFromActualOut(tr);
         calculateOvertime(true);
-    }
+    };
 
-    function clearRowNote(dateStr) { const n = document.getElementById(`row-${dateStr}`).querySelector('.input-note'); n.value = ''; n.focus(); saveData(true); }
-    function clearRow(dateStr) {
+    window.clearRowNote = function(dateStr) { const n = document.getElementById(`row-${dateStr}`).querySelector('.input-note'); n.value = ''; n.focus(); saveData(true); };
+    window.clearRow = function(dateStr) {
         const tr = document.getElementById(`row-${dateStr}`);
         tr.querySelector('.input-hours').value = '';
         tr.querySelector('.input-mins').value = '';
@@ -823,9 +870,9 @@
         tr.querySelector('.punch-out-mm').value = '';
         updateClearPunchBtnVisibility(tr, 'out');
         onRowChange(dateStr, null);
-    }
+    };
 
-    function clearMonthData() {
+    window.clearMonthData = function() {
         closeTimePopover();
         const ym = document.getElementById('yearMonth').value;
         if (confirm(`確定要清除 ${ym} 的所有紀錄嗎？`)) {
@@ -834,9 +881,9 @@
             document.getElementById('targetHours').value = 0; document.getElementById('dailyLimitHours').value = h; document.getElementById('dailyLimitMins').value = m;
             renderMemoList(['']); generateCalendar(true);
         }
-    }
+    };
 
-    function saveData(pushCloud = true) {
+    window.saveData = function(pushCloud = true) {
         if (!pushCloud) return;
         const daysData = {};
         document.querySelectorAll('#calendarBody tr').forEach(tr => {
@@ -855,7 +902,7 @@
             memoItems: memoItems, monthMemo: memoItems.filter(s => s.trim() !== '').join('\n'), days: daysData
         }));
         scheduleCloudPush();
-    }
+    };
 
     function updateRowOffTime(tr, effectiveOtMins) {
         const offTimeCol = tr.querySelector('.off-time-col'), isLeave = tr.querySelector('.chk-leave').checked, leaveHoursVal = tr.querySelector('.select-leave-hours').value;
@@ -882,8 +929,8 @@
         else offTimeCol.innerHTML = `<span class="off-time-display">${offStr}</span>`;
     }
 
-    function calculateOvertime(pushCloud = true) {
-        if (pushCloud) saveData(true);
+    window.calculateOvertime = function(pushCloud = true) {
+        if (pushCloud) window.saveData(true);
         const targetMinsTotal = Math.round((parseFloat(document.getElementById('targetHours').value) || 0) * 60);
         const dailyLimitMins = (parseInt(document.getElementById('dailyLimitHours').value) || 0) * 60 + (parseInt(document.getElementById('dailyLimitMins').value) || 0);
         document.getElementById('limitNotice').innerText = formatMins(dailyLimitMins);
@@ -932,11 +979,11 @@
         const alertBox = document.getElementById('weekendAlert');
         if (currentRemainingMins > 0) { alertBox.style.display = 'flex'; document.getElementById('weekendDeficit').innerText = formatMins(currentRemainingMins); }
         else { alertBox.style.display = 'none'; }
-    }
+    };
 
     function formatMins(totalMins) { return `${Math.floor(totalMins / 60)} 小時 ${totalMins % 60} 分`; }
 
-    async function exportToJPG() {
+    window.exportToJPG = async function() {
         closeTimePopover();
         const btn = document.getElementById('btnExportJpg');
         if (typeof html2canvas === 'undefined') { alert('圖片轉換元件載入中，請稍後再試！'); return; }
@@ -979,9 +1026,12 @@
             exportWrapper.innerHTML = '';
         } catch (err) { alert('匯出圖片時發生錯誤，請稍後再試！'); }
         finally { btn.disabled = false; btn.innerHTML = originalText; }
-    }
+    };
 
-    window.onload = async function() { initTheme(); initYearMonth(); generateCalendar(false); await pullFromCloud(true); };
+    initTheme();
+    initYearMonth();
+    generateCalendar(false);
+    connectMonthRealtime(document.getElementById('yearMonth').value, false);
 </script>
 </body>
 </html>
