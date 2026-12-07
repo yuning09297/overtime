@@ -287,7 +287,7 @@
 
 <script>
     const FIXED_SHIFT_MINS = 9 * 60;
-    const SYNC_PROXY_URL = 'https://strong-travesseiro-75adac.netlify.app/.netlify/functions/sync';
+    const SYNC_PROXY_URL = 'https://overtime-gilt.vercel.app/api/sync';
     const THEME_CONFIG = {
         purple: { title: '💜 加班時數計算 🔮', icon: '💜', exportBg: '#faf5ff' },
         yellow: { title: '☀️ 加班時數計算 🍌', icon: '☀️', exportBg: '#fffbeb' },
@@ -364,7 +364,7 @@
         try {
             const resp = await fetch(`${SYNC_PROXY_URL}?month=${encodeURIComponent(ym)}&t=${Date.now()}`, { cache: 'no-store' });
             if (!resp.ok) {
-                setSyncStatus('error', resp.status === 404 ? '⚠️ 找不到中繼程式' : `⚠️ 雲端中繼異常（代碼 ${resp.status}）`);
+                setSyncStatus('error', resp.status === 404 ? '⚠️ 找不到中繼程式（請確認 api/sync.js）' : `⚠️ 雲端中繼異常（代碼 ${resp.status}）`);
                 return;
             }
             const cloudObj = await resp.json();
