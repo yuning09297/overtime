@@ -290,14 +290,7 @@
     import { getDatabase, ref, onValue, set, get } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
     const firebaseConfig = {
-        apiKey: "AIzaSyDczhzbLPqihr4f5ZduyRcxnwLdzcGz3Zo",
-        authDomain: "court-schedule-sync.firebaseapp.com",
-        databaseURL: "https://court-schedule-sync-default-rtdb.asia-southeast1.firebasedatabase.app",
-        projectId: "court-schedule-sync",
-        storageBucket: "court-schedule-sync.firebasestorage.app",
-        messagingSenderId: "373163719335",
-        appId: "1:373163719335:web:a23d2d295ba24171853982",
-        measurementId: "G-YKD4G86WR9"
+        databaseURL: "https://overtime-sg-default-rtdb.asia-southeast1.firebasedatabase.app"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -327,7 +320,7 @@
             unsubscribeMonthListener = null;
         }
         setSyncStatus('syncing', '🔥 正在連線至即時雲端資料庫...');
-        const monthRef = ref(db, `overtime_months/${ym}`);
+        const monthRef = ref(db, `months/${ym}`);
 
         unsubscribeMonthListener = onValue(monthRef, (snapshot) => {
             if (!forceOverride && Date.now() - lastLocalEditTime < 1500) return;
@@ -365,7 +358,7 @@
         if (!ym) return;
         setSyncStatus('syncing', '🔥 正在從雲端讀取最新資料...');
         try {
-            const snap = await get(ref(db, `overtime_months/${ym}`));
+            const snap = await get(ref(db, `months/${ym}`));
             const cloudObj = snap.val();
             if (cloudObj) {
                 isSyncingFromCloud = true;
@@ -399,7 +392,7 @@
         if (!ym || !localRaw) return;
         try {
             const dataObj = JSON.parse(localRaw);
-            await set(ref(db, `overtime_months/${ym}`), dataObj);
+            await set(ref(db, `months/${ym}`), dataObj);
             const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
             setSyncStatus('', `🔥 雲端已即時同步（${nowStr}）`);
         } catch (err) {
@@ -448,7 +441,7 @@
                 initTheme(); initYearMonth(); generateCalendar(false);
                 setSyncStatus('syncing', '🔥 正在將匯入的歷史紀錄同步至雲端...');
                 for (const [ym, dataObj] of Object.entries(monthsToPush)) {
-                    await set(ref(db, `overtime_months/${ym}`), dataObj);
+                    await set(ref(db, `months/${ym}`), dataObj);
                 }
                 const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
                 setSyncStatus('', `🔥 已自動同步至即時雲端（${nowStr}）`);
