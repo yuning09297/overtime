@@ -565,7 +565,7 @@
                 </label>
                 <label class="inline-field">上限
                     <input type="number" id="dailyLimitHours" value="1" min="0" max="24" onchange="calculateOvertime(true)"> 時
-                    <input type="number" id="dailyLimitMins" value="30" min="0" max="59" step="5" onchange="calculateOvertime(true)"> 分
+                    <input type="number" id="dailyLimitMins" value="0" min="0" max="59" step="5" onchange="calculateOvertime(true)"> 分
                 </label>
                 <div class="view-toggle">
                     <button type="button" class="btn-view active" id="btnViewCalendar" onclick="switchViewMode('calendar')">月曆</button>
@@ -598,7 +598,7 @@
     </section>
 
     <div id="weekendAlert" class="weekend-alert" style="display: none;">
-        <span>平日加滿上限（<span id="limitNotice">1時30分</span>）仍有額度未消化</span>
+        <span>平日加滿上限（<span id="limitNotice">1時</span>）仍有額度未消化</span>
         <span>預計假日需補：<strong id="weekendDeficit">0時</strong></span>
     </div>
 
@@ -1267,7 +1267,6 @@
                         if (k.startsWith('overtime_data_')) {
                             try {
                                 const obj = JSON.parse(imported[k]);
-                                // 匯入時同步清除國定假日與週六日的休假標記
                                 if (obj && obj.days) {
                                     Object.keys(obj.days).forEach(dStr => {
                                         if (isOffDateStr(dStr) && obj.days[dStr].isLeave) {
@@ -1576,7 +1575,7 @@
         const savedData = JSON.parse(localStorage.getItem(getStorageKey()) || '{}');
         document.getElementById('targetHours').value = savedData.targetHours !== undefined ? savedData.targetHours : 20;
         document.getElementById('dailyLimitHours').value = savedData.dailyLimitHours !== undefined ? savedData.dailyLimitHours : 1;
-        document.getElementById('dailyLimitMins').value = savedData.dailyLimitMins !== undefined ? savedData.dailyLimitMins : 30;
+        document.getElementById('dailyLimitMins').value = savedData.dailyLimitMins !== undefined ? savedData.dailyLimitMins : 0;
 
         let initialMemos = [''];
         if (Array.isArray(savedData.memoItems) && savedData.memoItems.length > 0) initialMemos = savedData.memoItems;
