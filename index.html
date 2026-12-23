@@ -894,6 +894,11 @@
         return HOLIDAYS_TW[dateStr] || '';
     }
 
+    function isOffDateStr(dateStr) {
+        const dObj = new Date(dateStr + 'T00:00:00');
+        return dObj.getDay() === 0 || dObj.getDay() === 6 || Boolean(getHolidayName(dateStr));
+    }
+
     const STANDARD_WORK_MINS = 8 * 60;
     const LUNCH_BREAK_MINS = 60;
     const AUTO_BACKUP_KEY = 'overtime_auto_backups_v1';
@@ -1196,11 +1201,11 @@
                 isSyncingFromCloud = true;
                 try {
                     localStorage.setItem(getStorageKey(), JSON.stringify(cloudObj));
-                    const hadStrippedHolidayLeave = generateCalendar(false);
+                    const hadCleanedOffDay = generateCalendar(false);
                     saveAutoBackup('雲端同步備份');
                     const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
                     setSyncStatus('', `雲端已同步（${nowStr}）`);
-                    if (hadStrippedHolidayLeave) {
+                    if (hadCleanedOffDay) {
                         setTimeout(() => { window.saveData(true); }, 250);
                     }
                 } finally { isSyncingFromCloud = false; }
@@ -1262,10 +1267,10 @@
                         if (k.startsWith('overtime_data_')) {
                             try {
                                 const obj = JSON.parse(imported[k]);
-                                // 匯入時同步清除國定假日的休假標記
+                                // 匯入時同步清除國定假日與週六日的休假標記
                                 if (obj && obj.days) {
                                     Object.keys(obj.days).forEach(dStr => {
-                                        if (getHolidayName(dStr) && obj.days[dStr].isLeave) {
+                                        if (isOffDateStr(dStr) && obj.days[dStr].isLeave) {
                                             obj.days[dStr].isLeave = false;
                                             obj.days[dStr].leaveHours = 'all';
                                         }
@@ -1580,38 +1585,51 @@
 
         const tbody = document.getElementById('calendarBody'); tbody.innerHTML = '';
         const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
-        let strippedAnyHolidayLeave = false;
+        let cleanedOffDayData = false;
 
         for (let day = 1; day <= daysInMonth; day++) {
             const wd = new Date(year, month - 1, day).getDay();
             const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
             const holName = getHolidayName(dateStr);
+            const isWeekend = (wd === 0 || wd === 6);
+            const isOffDay = isWeekend || Boolean(holName);
             const existing = (savedData.days && savedData.days[dateStr]) || {};
             const pIn = parseTimeValue(existing.punchIn || '', 'AM'), pOut = parseTimeValue(existing.punchOut || '', 'PM');
 
-            // 國定假日預設不是加班日（除非使用者手動存過 isWork: true）
-            const defaultIsWork = (wd >= 1 && wd <= 5) && !holName;
-            const isWork = existing.isWork !== undefined ? existing.isWork : defaultIsWork;
+            const hasManualOtOrPunch = Boolean(existing.manualWorkOnOffDay)
+                || Boolean(existing.punchIn) || Boolean(existing.punchOut)
+                || (parseInt(existing.hours, 10) || 0) > 0 || (parseInt(existing.mins, 10) || 0) > 0
+                || (existing.manualPlannedMins !== undefined && existing.manualPlannedMins !== null && existing.manualPlannedMins !== '');
 
-            // 若休假輸入在國定假日上，直接刪除該筆休假標記
+            // 週末與國定假日預設不自動安排加班；舊資料殘留的 isWork: true 也自動清除
+            let isWork;
+            if (isOffDay) {
+                isWork = hasManualOtOrPunch ? Boolean(existing.isWork) : false;
+                if (existing.isWork && !isWork) cleanedOffDayData = true;
+            } else {
+                isWork = existing.isWork !== undefined ? existing.isWork : true;
+            }
+
+            // 只要是國定假日或週六日，自動刪除休假標記
             let isLeave = Boolean(existing.isLeave);
             let leaveHoursVal = existing.leaveHours || 'all';
-            if (holName && isLeave) {
+            if (isOffDay && isLeave) {
                 isLeave = false;
                 leaveHoursVal = 'all';
-                strippedAnyHolidayLeave = true;
+                cleanedOffDayData = true;
             }
             const isNoOt = Boolean(existing.isNoOt);
 
             const tr = document.createElement('tr');
             tr.id = `row-${dateStr}`; tr.dataset.date = dateStr; tr.dataset.weekday = wd; tr.dataset.day = day;
             tr.dataset.holiday = holName;
+            tr.dataset.manualWorkOnOffDay = existing.manualWorkOnOffDay ? '1' : '';
             tr.dataset.manualPlannedMins = (existing.manualPlannedMins !== undefined && existing.manualPlannedMins !== null && existing.manualPlannedMins !== '')
                 ? String(existing.manualPlannedMins) : '';
 
             const holBadgeHtml = holName ? `<span class="list-hol-tag">${escapeHtml(holName)}</span>` : '';
-            const leaveCellInner = holName
-                ? `<span style="font-size:0.75rem;color:var(--hol-text);font-weight:800;">國定</span><input type="checkbox" class="chk-leave" style="display:none;"><select class="select-leave-hours" style="display:none;"><option value="all">全天</option></select>`
+            const leaveCellInner = isOffDay
+                ? `<span style="font-size:0.75rem;color:var(--hol-text);font-weight:800;">${holName ? '國定' : '假日'}</span><input type="checkbox" class="chk-leave" style="display:none;"><select class="select-leave-hours" style="display:none;"><option value="all">全天</option></select>`
                 : `<div class="leave-control-group"><input type="checkbox" class="chk-leave" ${isLeave?'checked':''} onchange="onRowChange('${dateStr}',event)"><select class="select-leave-hours" style="display:${isLeave?'inline-block':'none'};" onchange="onLeaveHoursChange('${dateStr}')">${buildLeaveHoursOptions(leaveHoursVal)}</select></div>`;
 
             tr.innerHTML = `
@@ -1631,8 +1649,8 @@
             tbody.appendChild(tr);
         }
         ensureSelectedMobileDate();
-        calculateOvertime(shouldSyncToCloud || strippedAnyHolidayLeave);
-        return strippedAnyHolidayLeave;
+        calculateOvertime(shouldSyncToCloud || cleanedOffDayData);
+        return cleanedOffDayData;
     }
 
     function renderCalendarGrid() {
@@ -1861,13 +1879,16 @@
     function refreshModalUI() {
         const tr = modalEditingDate ? document.getElementById(`row-${modalEditingDate}`) : null;
         const holName = tr ? (tr.dataset.holiday || '') : '';
+        const isOffDay = tr ? isRowOffDay(tr) : false;
         const noticeEl = document.getElementById('modalHolidayNotice');
         const pillsEl = document.getElementById('modalTypePills');
         const leaveBtn = document.getElementById('mBtnLeave');
 
-        if (holName) {
+        if (isOffDay) {
             noticeEl.style.display = 'block';
-            noticeEl.innerText = `🎌 此日為國定假日「${holName}」（不計入請假；若需加班請選「加班日」登記）`;
+            noticeEl.innerText = holName
+                ? `🎌 此日為國定假日「${holName}」（不計入請假；若需加班請選「加班日」登記）`
+                : '🗓 此日為例假日（不計入請假；若需加班請選「加班日」登記）';
             leaveBtn.style.display = 'none';
             pillsEl.classList.add('is-holiday');
             if (modalType === 'leave') modalType = 'no-ot';
@@ -1883,7 +1904,7 @@
         document.getElementById('mBtnWork').classList.toggle('active', modalType === 'work');
         leaveBtn.classList.toggle('active', modalType === 'leave');
         document.getElementById('mBtnNoOt').classList.toggle('active', modalType === 'no-ot');
-        document.getElementById('modalLeaveHoursWrap').style.display = (modalType === 'leave' && !holName) ? 'block' : 'none';
+        document.getElementById('modalLeaveHoursWrap').style.display = (modalType === 'leave' && !isOffDay) ? 'block' : 'none';
         document.getElementById('modalInWrap').style.display = isFullLeave ? 'none' : 'block';
         document.getElementById('modalModeSection').style.display = isFullLeave ? 'none' : 'block';
 
@@ -1910,7 +1931,7 @@
             offBannerLabel.innerText = '填入上班時間即可計算';
             offBannerVal.innerText = '--:--';
         } else {
-            const base = calcBaseShiftMins(isRowOffDay(tr), modalType === 'leave', leaveH);
+            const base = calcBaseShiftMins(isOffDay, modalType === 'leave', leaveH);
             const extra = (modalType === 'work') ? getEffectiveModalPlanMins() : 0;
             const [ih, im] = modalPunchIn.split(':').map(Number);
             offBannerLabel.innerText = extra > 0 ? `今日可下班（含預計 ${formatCompactMins(extra)}）` : '今日應下班時間';
@@ -2008,8 +2029,8 @@
         document.getElementById('modalDayTitle').innerText = `${Number(m)}/${Number(d)}（週${weekNames[parseInt(tr.dataset.weekday)]}）`;
         const isLeave = tr.querySelector('.chk-leave').checked, isNoOt = tr.querySelector('.chk-no-ot').checked;
         const isWork = tr.querySelector('.chk-work').checked;
-        const holName = tr.dataset.holiday || '';
-        if (holName) {
+        const isOffDay = isRowOffDay(tr);
+        if (isOffDay) {
             modalType = isWork ? 'work' : 'no-ot';
         } else {
             modalType = isLeave ? 'leave' : (isNoOt ? 'no-ot' : 'work');
@@ -2032,8 +2053,9 @@
         if (!modalEditingDate) return;
         saveAutoBackup('修改紀錄前備份');
         const tr = document.getElementById(`row-${modalEditingDate}`); if (!tr) return;
-        const holName = tr.dataset.holiday || '';
-        const effectiveType = (holName && modalType === 'leave') ? 'no-ot' : modalType;
+        const isOffDay = isRowOffDay(tr);
+        const effectiveType = (isOffDay && modalType === 'leave') ? 'no-ot' : modalType;
+        tr.dataset.manualWorkOnOffDay = (isOffDay && effectiveType === 'work') ? '1' : '';
         const leaveH = document.getElementById('mLeaveHours').value || 'all';
         tr.querySelector('.chk-work').checked = (effectiveType === 'work');
         tr.querySelector('.chk-leave').checked = (effectiveType === 'leave');
@@ -2065,18 +2087,24 @@
         saveAutoBackup('清除單日前備份');
         const tr = document.getElementById(`row-${modalEditingDate}`); if (!tr) return;
         tr.querySelector('.input-hours').value = ''; tr.querySelector('.input-mins').value = '';
-        tr.dataset.manualPlannedMins = ''; setRowTime24(tr, 'out', '');
+        tr.dataset.manualPlannedMins = ''; tr.dataset.manualWorkOnOffDay = '';
+        setRowTime24(tr, 'out', '');
+        if (isRowOffDay(tr)) tr.querySelector('.chk-work').checked = false;
         onRowChange(modalEditingDate, null); closeDayModal();
     };
 
     window.onLeaveHoursChange = function(dateStr) { const tr = document.getElementById(`row-${dateStr}`); applyRowHighlightClass(tr); syncOvertimeFromActualOut(tr); calculateOvertime(true); };
     window.onRowChange = function(dateStr, e) {
         const tr = document.getElementById(`row-${dateStr}`), cW = tr.querySelector('.chk-work'), cL = tr.querySelector('.chk-leave'), cN = tr.querySelector('.chk-no-ot');
-        if (tr.dataset.holiday && cL.checked) cL.checked = false;
+        const isOffDay = isRowOffDay(tr);
+        if (isOffDay && cL.checked) cL.checked = false;
         if (e && e.target) {
             if (e.target.classList.contains('chk-leave') && cL.checked) { cW.checked = false; cN.checked = false; tr.dataset.manualPlannedMins = ''; }
-            else if (e.target.classList.contains('chk-no-ot') && cN.checked) { cW.checked = false; cL.checked = false; tr.dataset.manualPlannedMins = ''; }
-            else if (e.target.classList.contains('chk-work') && cW.checked) { cL.checked = false; cN.checked = false; }
+            else if (e.target.classList.contains('chk-no-ot') && cN.checked) { cW.checked = false; cL.checked = false; tr.dataset.manualPlannedMins = ''; tr.dataset.manualWorkOnOffDay = ''; }
+            else if (e.target.classList.contains('chk-work')) {
+                if (cW.checked) { cL.checked = false; cN.checked = false; if (isOffDay) tr.dataset.manualWorkOnOffDay = '1'; }
+                else if (isOffDay) tr.dataset.manualWorkOnOffDay = '';
+            }
         }
         tr.querySelector('.select-leave-hours').style.display = cL.checked ? 'inline-block' : 'none';
         applyRowHighlightClass(tr);
@@ -2084,18 +2112,27 @@
         calculateOvertime(true);
     };
     window.clearRowNote = function(dateStr) { const n = document.getElementById(`row-${dateStr}`).querySelector('.input-note'); n.value = ''; n.focus(); saveData(true); };
-    window.clearRow = function(dateStr) { saveAutoBackup('清除單日前備份'); const tr = document.getElementById(`row-${dateStr}`); tr.querySelector('.input-hours').value = ''; tr.querySelector('.input-mins').value = ''; tr.dataset.manualPlannedMins = ''; setRowTime24(tr, 'out', ''); onRowChange(dateStr, null); };
+    window.clearRow = function(dateStr) {
+        saveAutoBackup('清除單日前備份');
+        const tr = document.getElementById(`row-${dateStr}`);
+        tr.querySelector('.input-hours').value = ''; tr.querySelector('.input-mins').value = '';
+        tr.dataset.manualPlannedMins = ''; tr.dataset.manualWorkOnOffDay = '';
+        setRowTime24(tr, 'out', '');
+        if (isRowOffDay(tr)) tr.querySelector('.chk-work').checked = false;
+        onRowChange(dateStr, null);
+    };
 
     window.saveData = function(pushCloud = true) {
         if (!pushCloud) return;
         const daysData = {};
         document.querySelectorAll('#calendarBody tr').forEach(tr => {
-            const isHoliday = Boolean(tr.dataset.holiday);
+            const isOffDay = isRowOffDay(tr);
             daysData[tr.dataset.date] = {
                 isWork: tr.querySelector('.chk-work').checked,
-                isLeave: isHoliday ? false : tr.querySelector('.chk-leave').checked,
-                leaveHours: isHoliday ? 'all' : tr.querySelector('.select-leave-hours').value,
+                isLeave: isOffDay ? false : tr.querySelector('.chk-leave').checked,
+                leaveHours: isOffDay ? 'all' : tr.querySelector('.select-leave-hours').value,
                 isNoOt: tr.querySelector('.chk-no-ot').checked,
+                manualWorkOnOffDay: isOffDay && tr.dataset.manualWorkOnOffDay === '1',
                 punchIn: getRowTime24(tr, 'in'), punchOut: getRowTime24(tr, 'out'),
                 hours: tr.querySelector('.input-hours').value, mins: tr.querySelector('.input-mins').value,
                 manualPlannedMins: tr.dataset.manualPlannedMins !== '' ? parseInt(tr.dataset.manualPlannedMins, 10) : null,
