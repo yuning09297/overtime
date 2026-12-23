@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <title>加班系統</title>
+    <!-- PWA & Favicon -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#fde68a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="加班系統">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
 
@@ -21,18 +30,15 @@
             --butter: #fef3c7;
             --card-border: #d9b99b;
 
-            /* 已完成（固定薄荷綠） */
             --done-bg: #e7f7ee;
             --done-border: #4aa877;
             --done-text: #1c5e3c;
             --done-check: #22995d;
 
-            /* 預計規劃（暖黃橘虛線） */
             --plan-bg: #fff6e5;
             --plan-border: #e89f43;
             --plan-text: #9a4a0c;
 
-            /* 休假 */
             --leave-bg: #ffeff1;
             --leave-border: #ec9aa5;
             --leave-text: #9f293c;
@@ -90,7 +96,7 @@
         .btn-hdr {
             background: #fffdf7; color: var(--ink);
             border: 2px solid var(--ink); border-radius: 12px 10px 13px 11px;
-            padding: 6px 11px; font-size: 0.8rem; font-weight: 800;
+            padding: 6px 12px; font-size: 0.82rem; font-weight: 800;
             cursor: pointer; font-family: inherit;
             box-shadow: 2px 2px 0 rgba(74, 53, 37, 0.14);
             transition: transform 0.1s, box-shadow 0.1s; white-space: nowrap;
@@ -98,8 +104,10 @@
         }
         .btn-hdr:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 rgba(74, 53, 37, 0.18); }
         .btn-hdr:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(74, 53, 37, 0.14); }
-        .btn-hdr-primary { background: #ea580c; color: #fffdf7; border-color: #9a3412; }
-        .btn-hdr-icon { padding: 6px 9px; font-size: 0.95rem; }
+        .btn-hdr-icon { padding: 6px 9px; font-size: 0.96rem; }
+
+        /* 列印專用標題列 */
+        .print-header { display: none; }
 
         /* 主容器 */
         .main-wrap { max-width: 1480px; margin: 0 auto; padding: 14px 16px 40px; }
@@ -159,15 +167,9 @@
         /* 電腦版縮放控制列 */
         .zoom-toolbar {
             display: none;
-            background: #fffdf7;
-            border: 2px solid var(--card-border);
-            border-radius: 16px;
-            padding: 9px 14px;
-            margin-bottom: 12px;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
+            background: #fffdf7; border: 2px solid var(--card-border);
+            border-radius: 16px; padding: 9px 14px; margin-bottom: 12px;
+            align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
             box-shadow: 2px 3px 0 rgba(180, 120, 60, 0.1);
         }
         body.desktop-zoom-on .zoom-toolbar { display: flex; }
@@ -244,37 +246,17 @@
             margin-bottom: 12px;
         }
         .mini-cal-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 3px; }
-        .mini-cal-table th {
-            background: #fde68a; color: var(--ink); font-size: 0.78rem; font-weight: 900;
-            padding: 5px 0; border-radius: 8px; text-align: center;
-        }
+        .mini-cal-table th { background: #fde68a; color: var(--ink); font-size: 0.78rem; font-weight: 900; padding: 5px 0; border-radius: 8px; text-align: center; }
         .mini-cal-table th.wk-sat, .mini-cal-table th.wk-sun { background: #fed7aa; color: #9a3412; }
-        .mini-cell {
-            vertical-align: top; text-align: center; padding: 4px 1px 5px;
-            height: 54px; border-radius: 9px; background: #fffcf5;
-            border: 1.5px solid #f2e1cb; cursor: pointer;
-        }
+        .mini-cell { vertical-align: top; text-align: center; padding: 4px 1px 5px; height: 54px; border-radius: 9px; background: #fffcf5; border: 1.5px solid #f2e1cb; cursor: pointer; }
         .mini-cell.other-month { background: transparent; border-color: transparent; cursor: default; pointer-events: none; }
         .mini-cell.weekend-cell { background: #fdf5e8; }
         .mini-cell.today-cell .mini-day-num { background: var(--orange); color: #fff; }
-        .mini-cell.selected-cell {
-            border: 2px solid var(--orange);
-            background: #fff3dc;
-            box-shadow: 0 0 0 1px rgba(234, 88, 12, 0.2);
-        }
-        .mini-day-num {
-            display: inline-flex; align-items: center; justify-content: center;
-            width: 21px; height: 21px; border-radius: 50%;
-            font-size: 0.76rem; font-weight: 900; color: var(--ink); margin-bottom: 3px;
-        }
+        .mini-cell.selected-cell { border: 2px solid var(--orange); background: #fff3dc; box-shadow: 0 0 0 1px rgba(234, 88, 12, 0.2); }
+        .mini-day-num { display: inline-flex; align-items: center; justify-content: center; width: 21px; height: 21px; border-radius: 50%; font-size: 0.76rem; font-weight: 900; color: var(--ink); margin-bottom: 3px; }
         .mini-cell.weekend-cell .mini-day-num { color: #c25b1a; }
         .mini-cell.is-blank .mini-day-num { color: #b89f87; font-weight: 700; }
-        .mini-badge {
-            display: block; margin: 0 1px; padding: 1px 2px;
-            border-radius: 5px; font-size: 0.64rem; font-weight: 900;
-            line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-            font-variant-numeric: tabular-nums;
-        }
+        .mini-badge { display: block; margin: 0 1px; padding: 1px 2px; border-radius: 5px; font-size: 0.64rem; font-weight: 900; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
         .mini-badge.b-done { background: var(--done-check); color: #fff; }
         .mini-badge.b-plan { background: #fde68a; color: #9a4a0c; border: 1px dashed #e89f43; }
         .mini-badge.b-leave { background: #f43f5e; color: #fff; }
@@ -282,22 +264,11 @@
         .mini-dot-note { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--orange); margin-top: 2px; }
 
         /* 手機下方單日明細卡片 */
-        .mobile-detail-card {
-            background: #fffdf7; border: 2px solid var(--card-border);
-            border-radius: 18px; padding: 14px 15px;
-            box-shadow: 2px 3px 0 rgba(180, 120, 60, 0.12);
-        }
+        .mobile-detail-card { background: #fffdf7; border: 2px solid var(--card-border); border-radius: 18px; padding: 14px 15px; box-shadow: 2px 3px 0 rgba(180, 120, 60, 0.12); }
         .md-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
         .md-date { font-size: 1.05rem; font-weight: 900; color: var(--ink); }
-        .md-edit-btn {
-            background: #ea580c; color: #fffdf7; border: 2px solid #9a3412;
-            border-radius: 999px; padding: 5px 14px; font-size: 0.8rem; font-weight: 800;
-            cursor: pointer; font-family: inherit; box-shadow: 1.5px 2px 0 rgba(154,52,18,0.2);
-        }
-        .md-body-card {
-            border-radius: 14px; padding: 13px 14px;
-            display: flex; flex-direction: column; gap: 6px; cursor: pointer;
-        }
+        .md-edit-btn { background: #ea580c; color: #fffdf7; border: 2px solid #9a3412; border-radius: 999px; padding: 5px 14px; font-size: 0.8rem; font-weight: 800; cursor: pointer; font-family: inherit; box-shadow: 1.5px 2px 0 rgba(154,52,18,0.2); }
+        .md-body-card { border-radius: 14px; padding: 13px 14px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
         .md-body-card.d-done { background: var(--done-bg); border: 1.5px solid var(--done-border); color: var(--done-text); }
         .md-body-card.d-plan { background: var(--plan-bg); border: 1.5px dashed var(--plan-border); color: var(--plan-text); }
         .md-body-card.d-leave { background: var(--leave-bg); border: 1.5px solid var(--leave-border); color: var(--leave-text); }
@@ -353,11 +324,7 @@
         .memo-bullet { color: #ea580c; font-weight: 900; }
         .memo-item-input { flex: 1; border: none; outline: none; background: transparent; font-size: 0.92rem; color: var(--ink); font-weight: 500; font-family: inherit; }
 
-        .bottom-footer-bar { margin-top: 14px; display: flex; align-items: center; justify-content: flex-end; }
-        .btn-clear-all { background: #fffdf7; color: var(--ink-muted); border: 1.5px dashed var(--card-border); padding: 7px 14px; border-radius: 11px; font-size: 0.82rem; font-weight: 700; cursor: pointer; font-family: inherit; }
-        .btn-clear-all:hover { background: var(--leave-bg); border-style: solid; border-color: var(--leave-border); color: var(--leave-text); }
-
-        /* 單日編輯彈窗（簡化版：事前規劃 / 實際打卡） */
+        /* 通用彈窗外框 */
         .modal-backdrop { position: fixed; inset: 0; background: rgba(74,53,37,0.42); backdrop-filter: blur(2px); z-index: 9000; display: none; align-items: center; justify-content: center; padding: 14px; }
         .modal-backdrop.open { display: flex; }
         .modal-box { background: #fffdf7; border: 2.5px solid var(--ink); border-radius: 22px 18px 24px 20px; width: 100%; max-width: 440px; overflow: hidden; box-shadow: 5px 6px 0 rgba(74,53,37,0.22); max-height: 92vh; display: flex; flex-direction: column; }
@@ -375,13 +342,58 @@
         .modal-field select, .modal-field input[type="text"] { width: 100%; padding: 8px 10px; border: 1.5px solid var(--card-border); border-radius: 10px; font-size: 0.92rem; font-weight: 700; color: var(--ink); background: #fff; outline: none; font-family: inherit; }
         .modal-field select:focus, .modal-field input[type="text"]:focus { border-color: var(--orange); }
 
+        /* 備份與還原視窗樣式 */
+        .backup-protect-box {
+            background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 14px;
+            padding: 12px 14px; margin-bottom: 14px; color: #065f46;
+            font-size: 0.84rem; line-height: 1.5;
+        }
+        .backup-protect-title { font-weight: 900; font-size: 0.94rem; margin-bottom: 4px; color: #064e3b; }
+        .backup-main-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+        .btn-bk-download {
+            background: #4f46e5; color: #fff; border: none; border-radius: 12px;
+            padding: 10px 8px; font-size: 0.88rem; font-weight: 800; cursor: pointer; font-family: inherit;
+            box-shadow: 0 2px 0 rgba(55,48,163,0.3);
+        }
+        .btn-bk-download:hover { background: #4338ca; }
+        .btn-bk-import {
+            background: #fff; color: var(--ink); border: 1.5px solid var(--card-border); border-radius: 12px;
+            padding: 10px 8px; font-size: 0.88rem; font-weight: 800; cursor: pointer; font-family: inherit;
+        }
+        .btn-bk-import:hover { background: #fffaf0; border-color: var(--orange); }
+        .backup-list-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 0.86rem; font-weight: 900; color: var(--ink); }
+        .btn-bk-now { background: none; border: none; color: #e11d48; font-size: 0.82rem; font-weight: 900; cursor: pointer; font-family: inherit; padding: 2px 6px; border-radius: 6px; }
+        .btn-bk-now:hover { background: #ffe4e6; }
+        .backup-list-scroll { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+        .backup-item {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            background: #fff; border: 1.5px solid #e6d5c1; border-radius: 12px; padding: 10px 12px;
+        }
+        .backup-item-time { font-size: 0.88rem; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
+        .backup-item-sub { font-size: 0.76rem; color: var(--ink-muted); font-weight: 700; margin-top: 2px; }
+        .btn-bk-restore {
+            background: #f0fdf4; color: #059669; border: 1.5px solid #6ee7b7;
+            border-radius: 8px; padding: 5px 12px; font-size: 0.8rem; font-weight: 800; cursor: pointer; font-family: inherit; flex-shrink: 0;
+        }
+        .btn-bk-restore:hover { background: #dcfce7; }
+        .backup-empty { text-align: center; padding: 16px; font-size: 0.82rem; color: var(--ink-muted); border: 1.5px dashed #e6d5c1; border-radius: 12px; }
+
+        .adv-wrap { margin-top: 14px; padding-top: 12px; border-top: 1.5px dashed #edd6bc; }
+        .adv-toggle { background: none; border: none; color: #9a3412; font-size: 0.82rem; font-weight: 800; cursor: pointer; font-family: inherit; padding: 2px 0; display: inline-flex; align-items: center; gap: 4px; }
+        .adv-body { margin-top: 10px; background: #fff1f2; border: 1.5px solid #fecdd3; border-radius: 12px; padding: 12px; display: none; }
+        .adv-body.open { display: block; }
+        .adv-warn { font-size: 0.8rem; font-weight: 800; color: #9f1239; margin-bottom: 8px; line-height: 1.4; }
+        .adv-input-row { display: flex; gap: 8px; align-items: center; }
+        .adv-input-row input { flex: 1; padding: 8px 10px; border: 1.5px solid #fda4af; border-radius: 9px; font-size: 0.86rem; background: #fff; outline: none; font-family: inherit; }
+        .btn-adv-clear { background: #e11d48; color: #fff; border: none; border-radius: 9px; padding: 8px 14px; font-size: 0.84rem; font-weight: 800; cursor: pointer; font-family: inherit; white-space: nowrap; }
+        .btn-adv-clear:hover { background: #be123c; }
+
         /* 事前規劃 / 實際打卡 二選一切換 */
         .mode-switch-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f7ead8; padding: 4px; border-radius: 12px; border: 1.5px solid #e2c5a4; margin-bottom: 12px; }
         .mode-tab-btn { padding: 8px 6px; border: none; background: transparent; color: var(--ink-muted); border-radius: 9px; font-size: 0.86rem; font-weight: 900; cursor: pointer; font-family: inherit; transition: all 0.12s; }
         .mode-tab-btn.active-plan { background: var(--plan-bg); color: var(--plan-text); box-shadow: 0 1px 3px rgba(74,53,37,0.12); border: 1.5px dashed var(--plan-border); }
         .mode-tab-btn.active-punch { background: var(--done-bg); color: var(--done-text); box-shadow: 0 1px 3px rgba(22,101,52,0.12); border: 1.5px solid var(--done-border); }
 
-        /* 事前規劃快捷區塊 */
         .plan-panel { background: #fffaf0; border: 1.5px dashed var(--plan-border); border-radius: 14px; padding: 12px; margin-bottom: 13px; }
         .plan-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
         .btn-plan-chip { flex: 1; min-width: 54px; padding: 7px 4px; border-radius: 10px; border: 1.5px solid #e6c69c; background: #fff; color: var(--ink); font-size: 0.8rem; font-weight: 800; cursor: pointer; font-family: inherit; text-align: center; }
@@ -391,30 +403,17 @@
         .btn-plan-step:hover { background: var(--orange-soft); }
         .plan-current-val { min-width: 112px; text-align: center; font-size: 1.05rem; font-weight: 900; color: var(--plan-text); }
 
-        /* 結果高亮橫幅（今日幾點可下班 / 實際加班結果） */
-        .result-banner {
-            border-radius: 12px; padding: 10px 13px;
-            display: flex; align-items: center; justify-content: space-between;
-            font-size: 0.86rem; font-weight: 800; margin-bottom: 13px;
-        }
+        .result-banner { border-radius: 12px; padding: 10px 13px; display: flex; align-items: center; justify-content: space-between; font-size: 0.86rem; font-weight: 800; margin-bottom: 13px; }
         .result-banner.rb-plan { background: var(--plan-bg); border: 1.5px dashed var(--plan-border); color: var(--plan-text); }
         .result-banner.rb-done { background: var(--done-bg); border: 1.5px solid var(--done-border); color: var(--done-text); }
         .result-banner strong { font-size: 1.12rem; font-weight: 900; font-variant-numeric: tabular-nums; }
 
         /* 上下箭頭＋大數字框時間選擇器 */
-        .stepper-card {
-            background: #fff; border: 1.5px solid #e6c69c; border-radius: 14px; padding: 8px 14px;
-            display: grid; grid-template-columns: 1fr 18px 1fr; align-items: center; gap: 4px 6px;
-        }
+        .stepper-card { background: #fff; border: 1.5px solid #e6c69c; border-radius: 14px; padding: 8px 14px; display: grid; grid-template-columns: 1fr 18px 1fr; align-items: center; gap: 4px 6px; }
         .step-arrow { background: transparent; border: none; color: var(--orange); font-size: 0.9rem; font-weight: 900; cursor: pointer; padding: 3px 0; border-radius: 6px; line-height: 1; }
         .step-arrow:hover { background: #ffedd5; }
         .step-colon { text-align: center; font-size: 1.15rem; font-weight: 900; color: var(--orange); user-select: none; }
-        .step-val-box {
-            border: 1.5px solid #dfc5a4; border-radius: 10px; padding: 8px 4px; text-align: center;
-            font-size: 1.15rem; font-weight: 900; color: var(--ink); background: #fffdf9;
-            cursor: pointer; font-variant-numeric: tabular-nums;
-            transition: border-color 0.12s, box-shadow 0.12s, background 0.12s;
-        }
+        .step-val-box { border: 1.5px solid #dfc5a4; border-radius: 10px; padding: 8px 4px; text-align: center; font-size: 1.15rem; font-weight: 900; color: var(--ink); background: #fffdf9; cursor: pointer; font-variant-numeric: tabular-nums; }
         .step-val-box.empty { color: #c4ab92; }
         .step-val-box:hover { border-color: var(--orange); background: #fffaf0; box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.16); }
 
@@ -441,7 +440,6 @@
         .btn-modal-clear { background: var(--leave-bg); color: var(--leave-text); border: 1.5px solid var(--leave-border); padding: 8px 13px; border-radius: 10px; font-weight: 800; font-size: 0.82rem; cursor: pointer; font-family: inherit; }
         .btn-modal-save { background: var(--done-check); color: #fff; border: 2px solid #166534; padding: 9px 18px; border-radius: 11px; font-weight: 800; font-size: 0.9rem; cursor: pointer; font-family: inherit; box-shadow: 2px 2px 0 rgba(22,101,52,0.22); }
 
-        /* 時間 Popover（條列視圖用） */
         .time-popover { position: absolute; z-index: 99999; background: #fffdf7; border: 2px solid var(--ink); border-radius: 14px; box-shadow: 3px 4px 0 rgba(74,53,37,0.18); padding: 12px 16px; width: 240px; display: none; }
         .tp-spinner-view { display: grid; grid-template-columns: 1fr 20px 1fr; align-items: center; text-align: center; gap: 2px; }
         .tp-arrow-btn { background: none; border: none; color: var(--orange); font-size: 1.1rem; font-weight: 900; cursor: pointer; padding: 6px 0; border-radius: 6px; }
@@ -450,6 +448,73 @@
         .tp-grid-item { text-align: center; padding: 6px 0; font-size: 0.88rem; font-weight: 700; border-radius: 6px; cursor: pointer; }
         .tp-grid-item.selected { background: var(--orange); color: #fff; }
         .tp-clear-btn { margin-top: 8px; width: 100%; padding: 5px; border: 1.5px solid var(--card-border); border-radius: 8px; background: #fff8eb; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+
+        /* 專屬 A4 橫向列印樣式（強制印出電腦版月曆卡片 + 備註） */
+        @media print {
+            @page { size: A4 landscape; margin: 6mm; }
+            body {
+                background: #fff !important;
+                background-image: none !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .app-header, .panel-card, .zoom-toolbar, .mobile-cal-wrap, #listViewSection,
+            .weekend-alert, .modal-backdrop, .grid-picker-backdrop, .time-popover,
+            .memo-hint, .btn-add-memo, .btn-mini-del { display: none !important; }
+
+            .print-header {
+                display: flex !important;
+                align-items: center;
+                justify-content: space-between;
+                padding-bottom: 6px;
+                margin-bottom: 8px;
+                border-bottom: 2px solid #4a3525;
+                font-weight: 900;
+                color: #4a3525;
+            }
+            .print-header-title { font-size: 16px; }
+            .print-header-stats { font-size: 12px; }
+
+            .main-wrap { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+            #calendarViewSection {
+                display: block !important;
+                border: 1.5px solid #c9a77f !important;
+                box-shadow: none !important;
+                padding: 4px !important;
+                overflow: visible !important;
+                border-radius: 8px !important;
+            }
+            #calZoomInner {
+                zoom: 1 !important;
+                transform: none !important;
+                width: 100% !important;
+            }
+            .cal-table { min-width: 0 !important; width: 100% !important; border-spacing: 3px !important; }
+            .cal-table th { padding: 4px 2px !important; font-size: 11px !important; }
+            .cal-table tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+            .cal-cell { padding: 3px !important; }
+            .cal-cell-inner { min-height: 62px !important; gap: 3px !important; }
+            .cal-day-num { min-width: 18px !important; height: 18px !important; font-size: 11px !important; }
+            .done-check-pill { width: 15px !important; height: 15px !important; font-size: 9px !important; }
+            .ot-card { padding: 3px 5px !important; box-shadow: none !important; border-radius: 6px !important; }
+            .ot-card-time { font-size: 9px !important; }
+            .ot-card-main { font-size: 11px !important; }
+            .ot-card-note { font-size: 9px !important; padding: 1px 3px !important; }
+
+            .memo-section {
+                margin-top: 8px !important;
+                padding: 8px 12px !important;
+                box-shadow: none !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                border-radius: 10px !important;
+            }
+            .memo-section::before { display: none !important; }
+            .memo-head { margin-bottom: 4px !important; }
+            .memo-title { font-size: 12px !important; }
+            .memo-item { padding: 2px 0 !important; }
+            .memo-item-input { font-size: 11px !important; }
+        }
     </style>
 </head>
 <body class="cal-mode-on">
@@ -474,17 +539,23 @@
             </div>
         </div>
 
+        <!-- 依序為：備份、列印、電腦/手機版（圖標） -->
         <div class="header-tools">
             <input type="file" id="importJsonFile" accept=".json" style="display:none;" onchange="handleImportJson(event)">
-            <button type="button" class="btn-hdr btn-hdr-primary" onclick="pullFromCloud(true)">↻ 同步</button>
-            <button type="button" class="btn-hdr" onclick="document.getElementById('importJsonFile').click()">匯入</button>
-            <button type="button" class="btn-hdr" onclick="exportAllBackupJson()">備份</button>
+            <button type="button" class="btn-hdr" onclick="openBackupModal()">💾 備份</button>
+            <button type="button" class="btn-hdr" onclick="printDesktopCalendar()">🖨 列印</button>
             <button type="button" class="btn-hdr btn-hdr-icon" id="btnLayoutSwitch" onclick="toggleDeviceLayout()" title="切換電腦版 / 手機版">🖥️</button>
         </div>
     </div>
 </header>
 
 <main class="main-wrap">
+    <!-- 列印專用標題列 -->
+    <div class="print-header" id="printHeader">
+        <span class="print-header-title" id="printTitleText">加班系統</span>
+        <span class="print-header-stats" id="printStatsText"></span>
+    </div>
+
     <!-- 控制與精簡統計卡片 -->
     <section class="panel-card">
         <div class="controls-row">
@@ -564,7 +635,6 @@
                 <tbody id="miniCalBody"></tbody>
             </table>
         </div>
-
         <div class="mobile-detail-card" id="mobileDetailCard"></div>
     </section>
 
@@ -614,13 +684,47 @@
         </div>
         <div id="memoList" class="memo-list"></div>
     </section>
-
-    <div class="bottom-footer-bar">
-        <button type="button" class="btn-clear-all" onclick="clearMonthData()">清除本月所有紀錄（保留每日上限）</button>
-    </div>
 </main>
 
-<!-- 單日編輯視窗 Modal（簡化版：事前規劃 / 實際打卡二選一） -->
+<!-- 資料備份與還原視窗 -->
+<div class="modal-backdrop" id="backupModal" onclick="if(event.target===this) closeBackupModal()">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 class="modal-title">💾 資料備份與還原</h3>
+            <button type="button" class="modal-close" onclick="closeBackupModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="backup-protect-box">
+                <div class="backup-protect-title">✅ 已啟用自動備份保護</div>
+                <div>每次開啟頁面、修改或刪除紀錄前，系統會自動在本機保留最近 <strong>10 份</strong> 備份紀錄，不用擔心誤刪。</div>
+            </div>
+
+            <div class="backup-main-btns">
+                <button type="button" class="btn-bk-download" onclick="exportAllBackupJson()">⬇ 下載備份檔</button>
+                <button type="button" class="btn-bk-import" onclick="document.getElementById('importJsonFile').click()">⬆ 匯入還原</button>
+            </div>
+
+            <div class="backup-list-head">
+                <span>🕒 最近的自動備份</span>
+                <button type="button" class="btn-bk-now" onclick="createManualBackupSnapshot()">＋ 立即備份</button>
+            </div>
+            <div class="backup-list-scroll" id="autoBackupList"></div>
+
+            <div class="adv-wrap">
+                <button type="button" class="adv-toggle" id="advToggleBtn" onclick="toggleAdvOptions()">▶ 進階管理選項（預設隱藏）</button>
+                <div class="adv-body" id="advOptionsBody">
+                    <div class="adv-warn">若確實需要清空本月所有加班紀錄，請於下方輸入「清空」兩字後再按按鈕：</div>
+                    <div class="adv-input-row">
+                        <input type="text" id="confirmClearInput" placeholder="請輸入：清空">
+                        <button type="button" class="btn-adv-clear" onclick="clearMonthDataWithConfirm()">🗑 清空</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 單日編輯視窗 Modal -->
 <div class="modal-backdrop" id="dayEditModal" onclick="if(event.target===this) closeDayModal()">
     <div class="modal-box">
         <div class="modal-header">
@@ -628,7 +732,6 @@
             <button type="button" class="modal-close" onclick="closeDayModal()">&times;</button>
         </div>
         <div class="modal-body">
-            <!-- 當日狀態 -->
             <div class="modal-field">
                 <span class="modal-field-label">當日狀態</span>
                 <div class="modal-type-pills">
@@ -638,7 +741,6 @@
                 </div>
             </div>
 
-            <!-- 休假時數（僅休假狀態顯示） -->
             <div class="modal-field" id="modalLeaveHoursWrap" style="display:none;">
                 <label class="modal-field-label" for="mLeaveHours">休假時數</label>
                 <select id="mLeaveHours" onchange="onModalLeaveHoursChange()">
@@ -650,7 +752,6 @@
                 </select>
             </div>
 
-            <!-- 上班時間（全天休假時隱藏） -->
             <div class="modal-field" id="modalInWrap">
                 <div class="modal-field-head">
                     <span class="modal-field-label">上班時間</span>
@@ -674,14 +775,12 @@
                 </div>
             </div>
 
-            <!-- 事前規劃 vs 實際打卡 切換（全天休假時隱藏） -->
             <div id="modalModeSection">
                 <div class="mode-switch-wrap">
                     <button type="button" class="mode-tab-btn" id="mTabPlan" onclick="setModalMode('plan')">事前規劃</button>
                     <button type="button" class="mode-tab-btn" id="mTabPunch" onclick="setModalMode('punch')">實際打卡</button>
                 </div>
 
-                <!-- 模式 A：事前規劃 -->
                 <div id="modalPlanPane">
                     <div class="plan-panel" id="modalPlanControls">
                         <span class="modal-field-label" style="margin-bottom:8px;">今日預計加班（不影響已完成狀態）</span>
@@ -705,7 +804,6 @@
                     </div>
                 </div>
 
-                <!-- 模式 B：實際打卡 -->
                 <div id="modalPunchPane" style="display:none;">
                     <div class="modal-field">
                         <div class="modal-field-head">
@@ -776,9 +874,9 @@
 
     const STANDARD_WORK_MINS = 8 * 60;
     const LUNCH_BREAK_MINS = 60;
+    const AUTO_BACKUP_KEY = 'overtime_auto_backups_v1';
+    const MAX_AUTO_BACKUPS = 10;
 
-    // 應上班總跨度：超過 4 小時才加 1 小時午休
-    // 休 0h → 8h+1h=9h (08:00→17:00)；休 2h → 6h+1h=7h (08:00→15:00)；休 4h → 4h (08:00→12:00)
     function calcBaseShiftMins(isWeekend, isLeave, leaveHoursVal) {
         if (isWeekend) return 0;
         if (isLeave && leaveHoursVal === 'all') return 0;
@@ -795,15 +893,189 @@
     let selectedMobileDate = null;
     let calZoom = 1;
 
-    // Modal 暫存狀態
     let modalEditingDate = null;
-    let modalType = 'work';       // 'work' | 'leave' | 'no-ot'
-    let modalMode = 'plan';       // 'plan' | 'punch'
+    let modalType = 'work';
+    let modalMode = 'plan';
     let modalPunchIn = '';
     let modalPunchOut = '';
-    let modalManualPlannedMins = null; // null = 自動分配, number >= 0 = 手動鎖定預計加班分鐘
+    let modalManualPlannedMins = null;
     let gpTargetField = null, gpTargetPart = null;
 
+    /* ======= 自動備份保護（最近 10 份） ======= */
+    function collectAllOvertimeStorage() {
+        const data = {};
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && (k.startsWith('overtime_data_') || k === 'last_selected_month')) {
+                data[k] = localStorage.getItem(k);
+            }
+        }
+        return data;
+    }
+
+    function countBackupRecords(snapshotData) {
+        let total = 0;
+        Object.keys(snapshotData || {}).forEach((k) => {
+            if (!k.startsWith('overtime_data_')) return;
+            try {
+                const parsed = JSON.parse(snapshotData[k]);
+                if (parsed && parsed.days) {
+                    Object.values(parsed.days).forEach((d) => {
+                        if (d && (d.punchIn || d.punchOut || d.hours || d.mins || d.isLeave || d.note)) total++;
+                    });
+                }
+            } catch (_) {}
+        });
+        return total;
+    }
+
+    function getAutoBackups() {
+        try {
+            const raw = localStorage.getItem(AUTO_BACKUP_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+        } catch (_) { return []; }
+    }
+
+    function saveAutoBackup(reason = '自動備份', force = false) {
+        const data = collectAllOvertimeStorage();
+        const count = countBackupRecords(data);
+        if (!force && count === 0) return;
+
+        const list = getAutoBackups();
+        const serialized = JSON.stringify(data);
+        if (!force && list.length > 0 && JSON.stringify(list[0].data) === serialized) return;
+
+        list.unshift({
+            id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            time: Date.now(),
+            reason,
+            count,
+            data
+        });
+        while (list.length > MAX_AUTO_BACKUPS) list.pop();
+        try {
+            localStorage.setItem(AUTO_BACKUP_KEY, JSON.stringify(list));
+        } catch (_) {
+            if (list.length > 3) {
+                list.length = 3;
+                try { localStorage.setItem(AUTO_BACKUP_KEY, JSON.stringify(list)); } catch (__) {}
+            }
+        }
+    }
+
+    function formatBackupTime(ts) {
+        const d = new Date(ts);
+        return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
+    }
+
+    function renderAutoBackupList() {
+        const el = document.getElementById('autoBackupList');
+        if (!el) return;
+        const list = getAutoBackups();
+        if (list.length === 0) {
+            el.innerHTML = '<div class="backup-empty">目前尚未產生自動備份，點擊「立即備份」即可建立快照。</div>';
+            return;
+        }
+        el.innerHTML = list.map((item) => `
+            <div class="backup-item">
+                <div>
+                    <div class="backup-item-time">${formatBackupTime(item.time)}</div>
+                    <div class="backup-item-sub">${escapeHtml(item.reason || '自動備份')} · 共 ${item.count || 0} 筆</div>
+                </div>
+                <button type="button" class="btn-bk-restore" onclick="restoreAutoBackup('${item.id}')">還原</button>
+            </div>
+        `).join('');
+    }
+
+    window.openBackupModal = function() {
+        renderAutoBackupList();
+        document.getElementById('advOptionsBody').classList.remove('open');
+        document.getElementById('advToggleBtn').innerText = '▶ 進階管理選項（預設隱藏）';
+        document.getElementById('confirmClearInput').value = '';
+        document.getElementById('backupModal').classList.add('open');
+    };
+    window.closeBackupModal = function() { document.getElementById('backupModal').classList.remove('open'); };
+
+    window.toggleAdvOptions = function() {
+        const body = document.getElementById('advOptionsBody');
+        const btn = document.getElementById('advToggleBtn');
+        const isOpen = body.classList.toggle('open');
+        btn.innerText = isOpen ? '▼ 進階管理選項（點擊收合）' : '▶ 進階管理選項（預設隱藏）';
+    };
+
+    window.createManualBackupSnapshot = function() {
+        saveAutoBackup('手動快照備份', true);
+        renderAutoBackupList();
+    };
+
+    window.restoreAutoBackup = async function(id) {
+        const list = getAutoBackups();
+        const found = list.find((x) => x.id === id);
+        if (!found || !found.data) return;
+        if (!confirm(`確定要還原至「${formatBackupTime(found.time)}」的備份紀錄嗎？`)) return;
+
+        saveAutoBackup('還原前自動備份', true);
+        const monthsToPush = {};
+        Object.keys(found.data).forEach((k) => {
+            if (k.startsWith('overtime_data_')) {
+                try {
+                    const obj = JSON.parse(found.data[k]);
+                    obj.updatedAt = Date.now();
+                    localStorage.setItem(k, JSON.stringify(obj));
+                    monthsToPush[k.replace('overtime_data_', '')] = obj;
+                } catch (_) { localStorage.setItem(k, found.data[k]); }
+            } else if (k === 'last_selected_month') {
+                localStorage.setItem(k, found.data[k]);
+            }
+        });
+        hasUserEditedThisSession = true;
+        initYearMonth();
+        generateCalendar(false);
+        setSyncStatus('syncing', '正在同步還原的紀錄...');
+        for (const [ym, dataObj] of Object.entries(monthsToPush)) {
+            try { await set(ref(db, `months/${ym}`), dataObj); } catch (_) {}
+        }
+        const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+        setSyncStatus('', `雲端已同步（${nowStr}）`);
+        renderAutoBackupList();
+        closeBackupModal();
+        alert('已還原至所選備份並同步至雲端。');
+    };
+
+    window.clearMonthDataWithConfirm = function() {
+        const val = document.getElementById('confirmClearInput').value.trim();
+        if (val !== '清空') {
+            alert('請先在輸入框中完整輸入「清空」兩字！');
+            return;
+        }
+        saveAutoBackup('清空前自動備份', true);
+        const ym = document.getElementById('yearMonth').value;
+        const h = document.getElementById('dailyLimitHours').value;
+        const m = document.getElementById('dailyLimitMins').value;
+        localStorage.removeItem(getStorageKey());
+        document.getElementById('targetHours').value = 0;
+        document.getElementById('dailyLimitHours').value = h;
+        document.getElementById('dailyLimitMins').value = m;
+        renderMemoList(['']);
+        generateCalendar(true);
+        document.getElementById('confirmClearInput').value = '';
+        closeBackupModal();
+        alert(`已清空 ${ym} 的紀錄（系統已自動保留清空前備份）。`);
+    };
+
+    /* ======= 列印功能（強制印出電腦版行事曆 + 備註） ======= */
+    window.printDesktopCalendar = function() {
+        const ym = document.getElementById('yearMonth').value || '';
+        const [y, m] = ym.split('-');
+        const actual = document.getElementById('actualTotal').innerText;
+        const rem = document.getElementById('remainingTotal').innerText;
+        document.getElementById('printTitleText').innerText = `加班系統 — ${y}年 ${Number(m)}月`;
+        document.getElementById('printStatsText').innerText = `✓ 已加班：${actual}　｜　剩餘時數：${rem}`;
+        window.print();
+    };
+
+    /* ======= 版面與縮放 ======= */
     function applyDeviceLayout() {
         const btn = document.getElementById('btnLayoutSwitch');
         if (isMobileLayout) {
@@ -816,7 +1088,6 @@
             document.body.classList.toggle('desktop-zoom-on', currentViewMode === 'calendar');
             if (btn) { btn.innerText = '📱'; btn.title = '切換回手機版'; }
         }
-        // 同步切換電腦月曆與條列清單顯示狀態（修正切換電腦版變空白問題）
         document.getElementById('calendarViewSection').style.display = (currentViewMode === 'calendar' && !isMobileLayout) ? 'block' : 'none';
         document.getElementById('listViewSection').style.display = currentViewMode === 'list' ? 'block' : 'none';
         renderCalendarGrid();
@@ -880,6 +1151,7 @@
         if (currentViewMode === 'calendar') renderCalendarGrid();
     };
 
+    /* ======= Firebase 即時背景同步 ======= */
     function setSyncStatus(state, text) {
         const dot = document.getElementById('syncDot'), label = document.getElementById('syncStatusText');
         if (dot) dot.className = `sync-dot ${state}`;
@@ -905,6 +1177,7 @@
                 try {
                     localStorage.setItem(getStorageKey(), JSON.stringify(cloudObj));
                     generateCalendar(false);
+                    saveAutoBackup('雲端同步備份');
                     const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
                     setSyncStatus('', `雲端已同步（${nowStr}）`);
                 } finally { isSyncingFromCloud = false; }
@@ -919,30 +1192,6 @@
             setSyncStatus('error', '離線暫存中（恢復後自動同步）');
         });
     }
-
-    window.pullFromCloud = async function() {
-        const ym = document.getElementById('yearMonth').value;
-        if (!ym) return;
-        setSyncStatus('syncing', '正在讀取雲端資料...');
-        try {
-            const snap = await get(ref(db, `months/${ym}`));
-            const cloudObj = snap.val();
-            if (cloudObj) {
-                isSyncingFromCloud = true;
-                localStorage.setItem(getStorageKey(), JSON.stringify(cloudObj));
-                generateCalendar(false);
-                isSyncingFromCloud = false;
-                const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
-                setSyncStatus('', `已從雲端更新（${nowStr}）`);
-            } else {
-                const localRaw = localStorage.getItem(getStorageKey());
-                if (localRaw) await pushToCloudNow();
-                else setSyncStatus('', '雲端已連線（本月尚無紀錄）');
-            }
-        } catch (err) {
-            setSyncStatus('error', '讀取失敗，目前使用本機資料');
-        }
-    };
 
     function scheduleCloudPush() {
         if (isSyncingFromCloud) return;
@@ -967,11 +1216,7 @@
     }
 
     window.exportAllBackupJson = function() {
-        const data = {};
-        for (let i = 0; i < localStorage.length; i++) {
-            const k = localStorage.key(i);
-            if (k && (k.startsWith('overtime_') || k === 'last_selected_month')) data[k] = localStorage.getItem(k);
-        }
+        const data = collectAllOvertimeStorage();
         const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
@@ -986,6 +1231,7 @@
         reader.onload = async function(ev) {
             try {
                 const imported = JSON.parse(ev.target.result);
+                saveAutoBackup('匯入前自動備份', true);
                 let count = 0;
                 const monthsToPush = {};
                 Object.keys(imported).forEach(k => {
@@ -1010,6 +1256,8 @@
                 }
                 const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
                 setSyncStatus('', `雲端已同步（${nowStr}）`);
+                renderAutoBackupList();
+                closeBackupModal();
                 alert(`匯入成功，共還原 ${count} 筆設定與月份資料。`);
             } catch (err) { alert('檔案格式錯誤或雲端連線失敗！'); }
             finally { event.target.value = ''; }
@@ -1336,7 +1584,6 @@
         const weeks = totalCells / 7;
         const todayStr = getLocalTodayStr();
 
-        // 1. 電腦版卡片月曆
         const gridBody = document.getElementById('calGridBody');
         if (gridBody) {
             let html = '';
@@ -1405,7 +1652,6 @@
             gridBody.innerHTML = html;
         }
 
-        // 2. 手機版迷你月曆
         const miniBody = document.getElementById('miniCalBody');
         if (miniBody) {
             ensureSelectedMobileDate();
@@ -1454,10 +1700,7 @@
         renderMobileDetailCard();
     }
 
-    window.selectMobileDay = function(dateStr) {
-        selectedMobileDate = dateStr;
-        renderCalendarGrid();
-    };
+    window.selectMobileDay = function(dateStr) { selectedMobileDate = dateStr; renderCalendarGrid(); };
 
     function renderMobileDetailCard() {
         const container = document.getElementById('mobileDetailCard');
@@ -1485,52 +1728,19 @@
 
         let bodyHtml = '';
         if (otMins > 0) {
-            bodyHtml = `
-                <div class="md-body-card d-done" onclick="openDayModal('${selectedMobileDate}')">
-                    <div class="md-top-row">
-                        <span class="md-time">${punchIn ? `${punchIn} – ${offText || '--:--'}` : '已填時數'}</span>
-                        <span class="md-pill">✓ 已完成</span>
-                    </div>
-                    <div class="md-main">${formatCompactMins(otMins)}</div>
-                    ${note ? `<div class="md-note">${escapeHtml(note)}</div>` : ''}
-                </div>`;
+            bodyHtml = `<div class="md-body-card d-done" onclick="openDayModal('${selectedMobileDate}')"><div class="md-top-row"><span class="md-time">${punchIn ? `${punchIn} – ${offText || '--:--'}` : '已填時數'}</span><span class="md-pill">✓ 已完成</span></div><div class="md-main">${formatCompactMins(otMins)}</div>${note ? `<div class="md-note">${escapeHtml(note)}</div>` : ''}</div>`;
         } else if (isLeave) {
-            bodyHtml = `
-                <div class="md-body-card ${leaveH === 'all' ? 'd-leave' : 'd-partial'}" onclick="openDayModal('${selectedMobileDate}')">
-                    <div class="md-top-row">
-                        <span class="md-time">${(leaveH !== 'all' && punchIn) ? `${punchIn} – ${offText || '--:--'}` : '休假'}</span>
-                        <span class="md-pill">${leaveH === 'all' ? '全天休假' : `休假 ${leaveH} 小時`}</span>
-                    </div>
-                    <div class="md-main">${leaveH === 'all' ? '休假' : `休${leaveH}時`}</div>
-                    ${note ? `<div class="md-note">${escapeHtml(note)}</div>` : ''}
-                </div>`;
+            bodyHtml = `<div class="md-body-card ${leaveH === 'all' ? 'd-leave' : 'd-partial'}" onclick="openDayModal('${selectedMobileDate}')"><div class="md-top-row"><span class="md-time">${(leaveH !== 'all' && punchIn) ? `${punchIn} – ${offText || '--:--'}` : '休假'}</span><span class="md-pill">${leaveH === 'all' ? '全天休假' : `休假 ${leaveH} 小時`}</span></div><div class="md-main">${leaveH === 'all' ? '休假' : `休${leaveH}時`}</div>${note ? `<div class="md-note">${escapeHtml(note)}</div>` : ''}</div>`;
         } else if (!isNoOt && isWork && plannedMins > 0) {
-            bodyHtml = `
-                <div class="md-body-card d-plan" onclick="openDayModal('${selectedMobileDate}')">
-                    <div class="md-top-row">
-                        <span class="md-time">${punchIn ? `${punchIn} – ${offText || '--:--'}` : '尚未打卡'}</span>
-                        <span class="md-pill">${isPinned ? '📌 手動預計' : '預計規劃'}</span>
-                    </div>
-                    <div class="md-main">預計 ${formatCompactMins(plannedMins)}</div>
-                    ${note ? `<div class="md-note">${escapeHtml(note)}</div>` : ''}
-                </div>`;
+            bodyHtml = `<div class="md-body-card d-plan" onclick="openDayModal('${selectedMobileDate}')"><div class="md-top-row"><span class="md-time">${punchIn ? `${punchIn} – ${offText || '--:--'}` : '尚未打卡'}</span><span class="md-pill">${isPinned ? '📌 手動預計' : '預計規劃'}</span></div><div class="md-main">預計 ${formatCompactMins(plannedMins)}</div>${note ? `<div class="md-note">${escapeHtml(note)}</div>` : ''}</div>`;
         } else {
-            bodyHtml = `
-                <div class="md-body-card d-blank" onclick="openDayModal('${selectedMobileDate}')">
-                    <div>${note ? escapeHtml(note) : '這天沒有加班紀錄，點此新增'}</div>
-                </div>`;
+            bodyHtml = `<div class="md-body-card d-blank" onclick="openDayModal('${selectedMobileDate}')"><div>${note ? escapeHtml(note) : '這天沒有加班紀錄，點此新增'}</div></div>`;
         }
 
-        container.innerHTML = `
-            <div class="md-head">
-                <span class="md-date">📅 ${dateTitle}</span>
-                <button type="button" class="md-edit-btn" onclick="openDayModal('${selectedMobileDate}')">編輯</button>
-            </div>
-            ${bodyHtml}
-        `;
+        container.innerHTML = `<div class="md-head"><span class="md-date">📅 ${dateTitle}</span><button type="button" class="md-edit-btn" onclick="openDayModal('${selectedMobileDate}')">編輯</button></div>${bodyHtml}`;
     }
 
-    /* ======= 新版彈窗：事前規劃 / 實際打卡 二選一 ======= */
+    /* ======= 彈窗：事前規劃 / 實際打卡 二選一 ======= */
     function renderModalTimeBoxes() {
         const setBox = (id, val) => {
             const el = document.getElementById(id);
@@ -1539,12 +1749,10 @@
             el.classList.toggle('empty', !val);
         };
         if (modalPunchIn && modalPunchIn.includes(':')) {
-            const [ih, im] = modalPunchIn.split(':');
-            setBox('mInHH', ih); setBox('mInMM', im);
+            const [ih, im] = modalPunchIn.split(':'); setBox('mInHH', ih); setBox('mInMM', im);
         } else { setBox('mInHH', ''); setBox('mInMM', ''); }
         if (modalPunchOut && modalPunchOut.includes(':')) {
-            const [oh, om] = modalPunchOut.split(':');
-            setBox('mOutHH', oh); setBox('mOutMM', om);
+            const [oh, om] = modalPunchOut.split(':'); setBox('mOutHH', oh); setBox('mOutMM', om);
         } else { setBox('mOutHH', ''); setBox('mOutMM', ''); }
     }
 
@@ -1580,29 +1788,23 @@
         document.getElementById('modalInWrap').style.display = isFullLeave ? 'none' : 'block';
         document.getElementById('modalModeSection').style.display = isFullLeave ? 'none' : 'block';
 
-        // 切換「事前規劃」/「實際打卡」頁籤樣式
         document.getElementById('mTabPlan').className = 'mode-tab-btn' + (modalMode === 'plan' ? ' active-plan' : '');
         document.getElementById('mTabPunch').className = 'mode-tab-btn' + (modalMode === 'punch' ? ' active-punch' : '');
         document.getElementById('modalPlanPane').style.display = modalMode === 'plan' ? 'block' : 'none';
         document.getElementById('modalPunchPane').style.display = modalMode === 'punch' ? 'block' : 'none';
 
-        // 事前規劃區：只有「加班日」顯示預計加班調整控制項
         const showPlanControls = (modalType === 'work');
         document.getElementById('modalPlanControls').style.display = showPlanControls ? 'block' : 'none';
 
         if (showPlanControls) {
             document.querySelectorAll('.btn-plan-chip').forEach(btn => {
                 const v = btn.dataset.planVal;
-                const active = (v === 'auto' && modalManualPlannedMins === null)
-                    || (v !== 'auto' && modalManualPlannedMins === parseInt(v, 10));
+                const active = (v === 'auto' && modalManualPlannedMins === null) || (v !== 'auto' && modalManualPlannedMins === parseInt(v, 10));
                 btn.classList.toggle('selected', active);
             });
-            document.getElementById('mPlanValLabel').innerText = modalManualPlannedMins === null
-                ? '自動分配'
-                : formatCompactMins(modalManualPlannedMins);
+            document.getElementById('mPlanValLabel').innerText = modalManualPlannedMins === null ? '自動分配' : formatCompactMins(modalManualPlannedMins);
         }
 
-        // 更新「預計可下班時間」
         const offBannerLabel = document.getElementById('mPlanOffLabel');
         const offBannerVal = document.getElementById('mPlanOffVal');
         if (!modalEditingDate || !modalPunchIn) {
@@ -1618,52 +1820,35 @@
             offBannerVal.innerText = formatMinutesToClock(ih * 60 + im + base + extra);
         }
 
-        // 更新「實際打卡」結算結果
         const otMins = calcModalAutoOtMins();
         document.getElementById('mPunchOtVal').innerText = (modalPunchIn && modalPunchOut) ? formatCompactMins(otMins) : '請填上下班時間';
-
         renderModalTimeBoxes();
     }
 
-    window.setModalMode = function(mode) {
-        modalMode = mode === 'punch' ? 'punch' : 'plan';
-        refreshModalUI();
-    };
-
-    window.setModalPlannedMins = function(val) {
-        modalManualPlannedMins = val;
-        refreshModalUI();
-    };
-
+    window.setModalMode = function(mode) { modalMode = mode === 'punch' ? 'punch' : 'plan'; refreshModalUI(); };
+    window.setModalPlannedMins = function(val) { modalManualPlannedMins = val; refreshModalUI(); };
     window.stepModalPlanned = function(delta) {
         let base = modalManualPlannedMins !== null ? modalManualPlannedMins : getEffectiveModalPlanMins();
         base = Math.max(0, Math.min(12 * 60, base + delta));
-        modalManualPlannedMins = base;
-        refreshModalUI();
+        modalManualPlannedMins = base; refreshModalUI();
     };
 
     window.stepModalTime = function(field, part, delta) {
         let cur = field === 'in' ? modalPunchIn : modalPunchOut;
         let h, m;
-        if (cur && cur.includes(':')) {
-            [h, m] = cur.split(':').map(Number);
-        } else if (field === 'out' && modalPunchIn && modalEditingDate) {
-            // 實際下班若是空白且按了微調，從「應下班時間」起跳方便微調
+        if (cur && cur.includes(':')) { [h, m] = cur.split(':').map(Number); }
+        else if (field === 'out' && modalPunchIn && modalEditingDate) {
             const tr = document.getElementById(`row-${modalEditingDate}`);
             const isWeekend = (parseInt(tr.dataset.weekday) === 0 || parseInt(tr.dataset.weekday) === 6);
-            const leaveH = document.getElementById('mLeaveHours').value;
-            const base = calcBaseShiftMins(isWeekend, modalType === 'leave', leaveH);
+            const base = calcBaseShiftMins(isWeekend, modalType === 'leave', document.getElementById('mLeaveHours').value);
             const [ih, im] = modalPunchIn.split(':').map(Number);
             const tot = (ih * 60 + im + base) % 1440;
             h = Math.floor(tot / 60); m = tot % 60;
-        } else {
-            h = field === 'in' ? 8 : 17; m = 0;
-        }
+        } else { h = field === 'in' ? 8 : 17; m = 0; }
         let total = h * 60 + m + (part === 'hh' ? delta * 60 : delta);
         total = ((total % 1440) + 1440) % 1440;
         const nextVal = `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
-        if (field === 'in') modalPunchIn = nextVal;
-        else modalPunchOut = nextVal;
+        if (field === 'in') modalPunchIn = nextVal; else modalPunchOut = nextVal;
         refreshModalUI();
     };
 
@@ -1672,13 +1857,11 @@
             if (modalPunchIn && modalEditingDate) {
                 const tr = document.getElementById(`row-${modalEditingDate}`);
                 const isWeekend = (parseInt(tr.dataset.weekday) === 0 || parseInt(tr.dataset.weekday) === 6);
-                const leaveH = document.getElementById('mLeaveHours').value;
-                const base = calcBaseShiftMins(isWeekend, modalType === 'leave', leaveH);
+                const base = calcBaseShiftMins(isWeekend, modalType === 'leave', document.getElementById('mLeaveHours').value);
                 const [ih, im] = modalPunchIn.split(':').map(Number);
                 const tot = ((ih * 60 + im + base + mins) % 1440 + 1440) % 1440;
                 modalPunchOut = `${String(Math.floor(tot / 60)).padStart(2, '0')}:${String(tot % 60).padStart(2, '0')}`;
-                refreshModalUI();
-                return;
+                refreshModalUI(); return;
             }
             modalPunchOut = '17:00';
         }
@@ -1688,20 +1871,12 @@
         refreshModalUI();
     };
 
-    window.quickSetModalTime = function(field, hhmm) {
-        if (field === 'in') modalPunchIn = hhmm;
-        else modalPunchOut = hhmm;
-        refreshModalUI();
-    };
+    window.quickSetModalTime = function(field, hhmm) { if (field === 'in') modalPunchIn = hhmm; else modalPunchOut = hhmm; refreshModalUI(); };
     window.quickSetModalNow = function(field) {
         const now = new Date();
         quickSetModalTime(field, `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`);
     };
-    window.clearModalTime = function(field) {
-        if (field === 'in') modalPunchIn = '';
-        else modalPunchOut = '';
-        refreshModalUI();
-    };
+    window.clearModalTime = function(field) { if (field === 'in') modalPunchIn = ''; else modalPunchOut = ''; refreshModalUI(); };
 
     window.openGridPicker = function(field, part) {
         gpTargetField = field; gpTargetPart = part;
@@ -1724,8 +1899,7 @@
         if (gpTargetPart === 'hh') h = val; else m = val;
         const nextVal = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
         closeGridPicker();
-        if (gpTargetField === 'in') modalPunchIn = nextVal;
-        else modalPunchOut = nextVal;
+        if (gpTargetField === 'in') modalPunchIn = nextVal; else modalPunchOut = nextVal;
         refreshModalUI();
     };
     window.closeGridPicker = function() { document.getElementById('gridPickerModal').classList.remove('open'); };
@@ -1733,12 +1907,10 @@
 
     window.openDayModal = function(dateStr) {
         const tr = document.getElementById(`row-${dateStr}`); if (!tr) return;
-        modalEditingDate = dateStr;
-        selectedMobileDate = dateStr;
+        modalEditingDate = dateStr; selectedMobileDate = dateStr;
         const [, m, d] = dateStr.split('-');
         const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
         document.getElementById('modalDayTitle').innerText = `${Number(m)}/${Number(d)}（週${weekNames[parseInt(tr.dataset.weekday)]}）`;
-
         const isLeave = tr.querySelector('.chk-leave').checked, isNoOt = tr.querySelector('.chk-no-ot').checked;
         modalType = isLeave ? 'leave' : (isNoOt ? 'no-ot' : 'work');
         document.getElementById('mLeaveHours').value = tr.querySelector('.select-leave-hours').value || 'all';
@@ -1747,25 +1919,18 @@
         const mp = tr.dataset.manualPlannedMins;
         modalManualPlannedMins = (mp !== undefined && mp !== '') ? parseInt(mp, 10) : null;
         document.getElementById('mNote').value = tr.querySelector('.input-note').value || '';
-
         const existingOt = (parseInt(tr.querySelector('.input-hours').value) || 0) * 60 + (parseInt(tr.querySelector('.input-mins').value) || 0);
-        // 若已有實際下班時間或已完成加班時數，預設開在「實際打卡」；否則開在「事前規劃」
         modalMode = (modalPunchOut || existingOt > 0) ? 'punch' : 'plan';
-
         refreshModalUI();
         document.getElementById('dayEditModal').classList.add('open');
     };
     window.closeDayModal = function() { closeGridPicker(); document.getElementById('dayEditModal').classList.remove('open'); modalEditingDate = null; };
-    window.setModalType = function(type) {
-        modalType = type;
-        if (type !== 'work') modalManualPlannedMins = null;
-        refreshModalUI();
-    };
+    window.setModalType = function(type) { modalType = type; if (type !== 'work') modalManualPlannedMins = null; refreshModalUI(); };
 
     window.saveModalDayData = function() {
         if (!modalEditingDate) return;
+        saveAutoBackup('修改紀錄前備份');
         const tr = document.getElementById(`row-${modalEditingDate}`); if (!tr) return;
-
         const leaveH = document.getElementById('mLeaveHours').value || 'all';
         tr.querySelector('.chk-work').checked = (modalType === 'work');
         tr.querySelector('.chk-leave').checked = (modalType === 'leave');
@@ -1775,46 +1940,30 @@
         tr.querySelector('.input-note').value = document.getElementById('mNote').value || '';
 
         if (modalType === 'leave' && leaveH === 'all') {
-            setRowTime24(tr, 'in', '');
-            setRowTime24(tr, 'out', '');
-            tr.querySelector('.input-hours').value = '';
-            tr.querySelector('.input-mins').value = '';
+            setRowTime24(tr, 'in', ''); setRowTime24(tr, 'out', '');
+            tr.querySelector('.input-hours').value = ''; tr.querySelector('.input-mins').value = '';
             tr.dataset.manualPlannedMins = '';
         } else if (modalMode === 'punch') {
-            setRowTime24(tr, 'in', modalPunchIn || '');
-            setRowTime24(tr, 'out', modalPunchOut || '');
+            setRowTime24(tr, 'in', modalPunchIn || ''); setRowTime24(tr, 'out', modalPunchOut || '');
             const ot = calcModalAutoOtMins();
-            if (ot > 0) {
-                tr.querySelector('.input-hours').value = Math.floor(ot / 60);
-                tr.querySelector('.input-mins').value = ot % 60;
-            } else {
-                tr.querySelector('.input-hours').value = '';
-                tr.querySelector('.input-mins').value = '';
-            }
+            if (ot > 0) { tr.querySelector('.input-hours').value = Math.floor(ot / 60); tr.querySelector('.input-mins').value = ot % 60; }
+            else { tr.querySelector('.input-hours').value = ''; tr.querySelector('.input-mins').value = ''; }
             tr.dataset.manualPlannedMins = '';
         } else {
-            // 事前規劃模式：清除實際下班與實際加班，保留上班時間與手動鎖定預計時數
-            setRowTime24(tr, 'in', modalPunchIn || '');
-            setRowTime24(tr, 'out', '');
-            tr.querySelector('.input-hours').value = '';
-            tr.querySelector('.input-mins').value = '';
+            setRowTime24(tr, 'in', modalPunchIn || ''); setRowTime24(tr, 'out', '');
+            tr.querySelector('.input-hours').value = ''; tr.querySelector('.input-mins').value = '';
             tr.dataset.manualPlannedMins = (modalType === 'work' && modalManualPlannedMins !== null) ? String(modalManualPlannedMins) : '';
         }
-
-        applyRowHighlightClass(tr);
-        calculateOvertime(true);
-        closeDayModal();
+        applyRowHighlightClass(tr); calculateOvertime(true); closeDayModal();
     };
 
     window.clearModalDayData = function() {
         if (!modalEditingDate) return;
+        saveAutoBackup('清除單日前備份');
         const tr = document.getElementById(`row-${modalEditingDate}`); if (!tr) return;
-        tr.querySelector('.input-hours').value = '';
-        tr.querySelector('.input-mins').value = '';
-        tr.dataset.manualPlannedMins = '';
-        setRowTime24(tr, 'out', '');
-        onRowChange(modalEditingDate, null);
-        closeDayModal();
+        tr.querySelector('.input-hours').value = ''; tr.querySelector('.input-mins').value = '';
+        tr.dataset.manualPlannedMins = ''; setRowTime24(tr, 'out', '');
+        onRowChange(modalEditingDate, null); closeDayModal();
     };
 
     window.onLeaveHoursChange = function(dateStr) { const tr = document.getElementById(`row-${dateStr}`); applyRowHighlightClass(tr); syncOvertimeFromActualOut(tr); calculateOvertime(true); };
@@ -1831,18 +1980,7 @@
         calculateOvertime(true);
     };
     window.clearRowNote = function(dateStr) { const n = document.getElementById(`row-${dateStr}`).querySelector('.input-note'); n.value = ''; n.focus(); saveData(true); };
-    window.clearRow = function(dateStr) { const tr = document.getElementById(`row-${dateStr}`); tr.querySelector('.input-hours').value = ''; tr.querySelector('.input-mins').value = ''; tr.dataset.manualPlannedMins = ''; setRowTime24(tr, 'out', ''); onRowChange(dateStr, null); };
-
-    window.clearMonthData = function() {
-        closeTimePopover(); closeDayModal();
-        const ym = document.getElementById('yearMonth').value;
-        if (confirm(`確定要清除 ${ym} 的所有紀錄嗎？`)) {
-            const h = document.getElementById('dailyLimitHours').value, m = document.getElementById('dailyLimitMins').value;
-            localStorage.removeItem(getStorageKey());
-            document.getElementById('targetHours').value = 0; document.getElementById('dailyLimitHours').value = h; document.getElementById('dailyLimitMins').value = m;
-            renderMemoList(['']); generateCalendar(true);
-        }
-    };
+    window.clearRow = function(dateStr) { saveAutoBackup('清除單日前備份'); const tr = document.getElementById(`row-${dateStr}`); tr.querySelector('.input-hours').value = ''; tr.querySelector('.input-mins').value = ''; tr.dataset.manualPlannedMins = ''; setRowTime24(tr, 'out', ''); onRowChange(dateStr, null); };
 
     window.saveData = function(pushCloud = true) {
         if (!pushCloud) return;
@@ -1890,8 +2028,7 @@
         const limitMins = (parseInt(document.getElementById('dailyLimitHours').value) || 0) * 60 + (parseInt(document.getElementById('dailyLimitMins').value) || 0);
         document.getElementById('limitNotice').innerText = formatCompactMins(limitMins);
 
-        let actualMins = 0;
-        let pinnedPlannedMinsTotal = 0;
+        let actualMins = 0, pinnedPlannedMinsTotal = 0;
         const autoWorkRows = [];
 
         document.querySelectorAll('#calendarBody tr').forEach(tr => {
@@ -1915,9 +2052,7 @@
                     const pm = Math.max(0, parseInt(mp, 10) || 0);
                     tr.dataset.plannedMins = String(pm);
                     pinnedPlannedMinsTotal += pm;
-                    sc.innerHTML = pm > 0
-                        ? `<span class="status-badge badge-max">📌 ${formatCompactMins(pm)}</span>`
-                        : '<span class="status-badge badge-off">-</span>';
+                    sc.innerHTML = pm > 0 ? `<span class="status-badge badge-max">📌 ${formatCompactMins(pm)}</span>` : '<span class="status-badge badge-off">-</span>';
                     updateRowOffTime(tr, pm);
                 } else {
                     autoWorkRows.push(tr);
@@ -1933,9 +2068,7 @@
         document.getElementById('actualTotal').innerText = formatCompactMins(actualMins);
         document.getElementById('remainingTotal').innerText = formatCompactMins(totalRem);
 
-        // 未鎖定的自動分配日只分攤「扣除手動鎖定預計時數後」的剩餘額度
         let remForAuto = Math.max(0, totalRem - pinnedPlannedMinsTotal);
-
         if (autoWorkRows.length === 0 || remForAuto === 0) {
             autoWorkRows.forEach(tr => { tr.dataset.plannedMins = '0'; tr.querySelector('.status-col').innerHTML = '<span class="status-badge badge-off">-</span>'; updateRowOffTime(tr, 0); });
             const ab = document.getElementById('weekendAlert');
@@ -1972,9 +2105,17 @@
 
     initYearMonth();
     generateCalendar(false);
+    saveAutoBackup('開啟自動備份');
     applyDeviceLayout();
     window.switchViewMode('calendar');
     connectMonthRealtime(document.getElementById('yearMonth').value, false);
+
+    // 註冊 Service Worker (PWA)
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('SW 註冊失敗:', err));
+        });
+    }
 </script>
 </body>
 </html>
