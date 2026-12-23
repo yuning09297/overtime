@@ -45,6 +45,10 @@
             --partial-bg: #f6ebe0;
             --partial-border: #c29b76;
             --partial-text: #5c3a21;
+
+            --hol-bg: #fff0f5;
+            --hol-border: #f3a6bc;
+            --hol-text: #b82e5c;
         }
 
         body {
@@ -106,14 +110,11 @@
         .btn-hdr:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(74, 53, 37, 0.14); }
         .btn-hdr-icon { padding: 6px 9px; font-size: 0.96rem; }
 
-        /* 列印專用標題列 */
         .print-header { display: none; }
 
-        /* 主容器 */
         .main-wrap { max-width: 1480px; margin: 0 auto; padding: 14px 16px 40px; }
         body.mobile-ui .main-wrap { padding: 10px 8px 32px; }
 
-        /* 手繪紙感控制面板 */
         .panel-card {
             background: #fffdf7; border: 2px solid var(--card-border);
             border-radius: 20px 16px 22px 18px;
@@ -144,7 +145,6 @@
         .btn-view { border: none; background: transparent; color: var(--ink-muted); padding: 5px 11px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; cursor: pointer; font-family: inherit; }
         .btn-view.active { background: #fffdf7; color: var(--orange); box-shadow: 0 1px 2px rgba(74,53,37,0.12); }
 
-        /* 精簡版 2 張統計卡 */
         .stats-bar { margin-top: 12px; padding-top: 12px; border-top: 2px dashed #f3d5b5; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
         .kpi-card { background: #fff9ed; border: 1.5px solid #e6c69c; border-radius: 14px 12px 15px 13px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         .kpi-card.kpi-done { background: var(--done-bg); border-color: #7cc49b; }
@@ -159,6 +159,7 @@
         .lg-pill { padding: 2px 8px; border-radius: 999px; font-weight: 800; border: 1.5px solid transparent; }
         .lg-done { background: var(--done-bg); border-color: var(--done-border); color: var(--done-text); }
         .lg-plan { background: var(--plan-bg); border: 1.5px dashed var(--plan-border); color: var(--plan-text); }
+        .lg-hol { background: var(--hol-bg); border-color: var(--hol-border); color: var(--hol-text); }
         .lg-leave { background: var(--leave-bg); border-color: var(--leave-border); color: var(--leave-text); }
         .lg-partial { background: var(--partial-bg); border-color: var(--partial-border); color: var(--partial-text); }
 
@@ -210,18 +211,38 @@
         .cal-cell.other-month { background: transparent; cursor: default; pointer-events: none; }
         .cal-cell.weekend-cell { background: #fdf5e8; }
         .cal-cell.weekend-cell:hover { background: #fcead2; }
+        .cal-cell.holiday-cell { background: var(--hol-bg); border-color: #f7c7d6; }
+        .cal-cell.holiday-cell:hover { background: #ffe4ee; border-color: var(--hol-border); }
         .cal-cell.today-cell { background: #fff7e6; border: 2px solid var(--orange); box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.15); }
 
-        .cal-cell-inner { min-height: 98px; display: flex; flex-direction: column; gap: 6px; }
-        .cal-cell-head { display: flex; align-items: center; justify-content: space-between; min-height: 22px; }
-        .cal-day-num { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; border-radius: 50%; font-size: 0.9rem; font-weight: 900; color: var(--ink); }
+        .cal-cell-inner { min-height: 98px; display: flex; flex-direction: column; gap: 5px; }
+        .cal-cell-head { display: flex; align-items: center; justify-content: space-between; min-height: 22px; gap: 4px; }
+        .cal-day-wrap { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+        .cal-day-num { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; border-radius: 50%; font-size: 0.9rem; font-weight: 900; color: var(--ink); flex-shrink: 0; }
         .cal-cell.is-blank .cal-day-num { color: #b89f87; font-weight: 700; }
         .cal-cell.weekend-cell .cal-day-num { color: #c25b1a; }
         .cal-cell.weekend-cell.is-blank .cal-day-num { color: #d6a481; }
-        .cal-cell.today-cell .cal-day-num { background: var(--orange); color: #fffdf7; }
+        .cal-cell.holiday-cell .cal-day-num { color: var(--hol-text) !important; font-weight: 900; }
+        .cal-cell.today-cell .cal-day-num { background: var(--orange); color: #fffdf7 !important; }
 
-        .done-check-pill { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--done-check); color: #fff; font-size: 0.72rem; font-weight: 900; box-shadow: 0 1px 0 rgba(20, 83, 45, 0.25); }
-        .pin-dot { font-size: 0.68rem; color: #b45309; font-weight: 900; }
+        .hol-tag-pill {
+            display: inline-block;
+            background: #ffd6e4; color: var(--hol-text);
+            border: 1px solid #f29ab6;
+            border-radius: 6px; padding: 1px 5px;
+            font-size: 0.67rem; font-weight: 800;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            max-width: 82px;
+        }
+        .list-hol-tag {
+            display: inline-block; margin-left: 4px;
+            background: #ffd6e4; color: var(--hol-text);
+            border-radius: 5px; padding: 1px 5px;
+            font-size: 0.68rem; font-weight: 800;
+        }
+
+        .done-check-pill { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--done-check); color: #fff; font-size: 0.72rem; font-weight: 900; box-shadow: 0 1px 0 rgba(20, 83, 45, 0.25); flex-shrink: 0; }
+        .pin-dot { font-size: 0.68rem; color: #b45309; font-weight: 900; flex-shrink: 0; }
 
         .ot-card { border-radius: 12px 10px 13px 11px; padding: 7px 8px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
         .ot-card.card-done { background: var(--done-bg); border: 1.5px solid var(--done-border); color: var(--done-text); box-shadow: 1.5px 2px 0 rgba(34, 153, 93, 0.16); }
@@ -248,31 +269,37 @@
         .mini-cal-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 3px; }
         .mini-cal-table th { background: #fde68a; color: var(--ink); font-size: 0.78rem; font-weight: 900; padding: 5px 0; border-radius: 8px; text-align: center; }
         .mini-cal-table th.wk-sat, .mini-cal-table th.wk-sun { background: #fed7aa; color: #9a3412; }
-        .mini-cell { vertical-align: top; text-align: center; padding: 4px 1px 5px; height: 54px; border-radius: 9px; background: #fffcf5; border: 1.5px solid #f2e1cb; cursor: pointer; }
+        .mini-cell { vertical-align: top; text-align: center; padding: 4px 1px 5px; height: 56px; border-radius: 9px; background: #fffcf5; border: 1.5px solid #f2e1cb; cursor: pointer; }
         .mini-cell.other-month { background: transparent; border-color: transparent; cursor: default; pointer-events: none; }
         .mini-cell.weekend-cell { background: #fdf5e8; }
-        .mini-cell.today-cell .mini-day-num { background: var(--orange); color: #fff; }
+        .mini-cell.holiday-cell { background: var(--hol-bg); border-color: #f4bed0; }
+        .mini-cell.today-cell .mini-day-num { background: var(--orange); color: #fff !important; }
         .mini-cell.selected-cell { border: 2px solid var(--orange); background: #fff3dc; box-shadow: 0 0 0 1px rgba(234, 88, 12, 0.2); }
-        .mini-day-num { display: inline-flex; align-items: center; justify-content: center; width: 21px; height: 21px; border-radius: 50%; font-size: 0.76rem; font-weight: 900; color: var(--ink); margin-bottom: 3px; }
+        .mini-day-num { display: inline-flex; align-items: center; justify-content: center; width: 21px; height: 21px; border-radius: 50%; font-size: 0.76rem; font-weight: 900; color: var(--ink); margin-bottom: 2px; }
         .mini-cell.weekend-cell .mini-day-num { color: #c25b1a; }
+        .mini-cell.holiday-cell .mini-day-num { color: var(--hol-text); font-weight: 900; }
         .mini-cell.is-blank .mini-day-num { color: #b89f87; font-weight: 700; }
-        .mini-badge { display: block; margin: 0 1px; padding: 1px 2px; border-radius: 5px; font-size: 0.64rem; font-weight: 900; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+        .mini-hol-name { display: block; font-size: 0.56rem; font-weight: 800; color: var(--hol-text); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0 1px 1px; }
+        .mini-badge { display: block; margin: 0 1px; padding: 1px 2px; border-radius: 5px; font-size: 0.62rem; font-weight: 900; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
         .mini-badge.b-done { background: var(--done-check); color: #fff; }
         .mini-badge.b-plan { background: #fde68a; color: #9a4a0c; border: 1px dashed #e89f43; }
         .mini-badge.b-leave { background: #f43f5e; color: #fff; }
         .mini-badge.b-partial { background: #b08968; color: #fff; }
-        .mini-dot-note { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--orange); margin-top: 2px; }
+        .mini-dot-note { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--orange); margin-top: 1px; }
 
         /* 手機下方單日明細卡片 */
         .mobile-detail-card { background: #fffdf7; border: 2px solid var(--card-border); border-radius: 18px; padding: 14px 15px; box-shadow: 2px 3px 0 rgba(180, 120, 60, 0.12); }
-        .md-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        .md-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+        .md-date-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .md-date { font-size: 1.05rem; font-weight: 900; color: var(--ink); }
-        .md-edit-btn { background: #ea580c; color: #fffdf7; border: 2px solid #9a3412; border-radius: 999px; padding: 5px 14px; font-size: 0.8rem; font-weight: 800; cursor: pointer; font-family: inherit; box-shadow: 1.5px 2px 0 rgba(154,52,18,0.2); }
+        .md-hol-pill { font-size: 0.72rem; font-weight: 800; background: #ffd6e4; color: var(--hol-text); border: 1px solid #f29ab6; border-radius: 999px; padding: 2px 8px; }
+        .md-edit-btn { background: #ea580c; color: #fffdf7; border: 2px solid #9a3412; border-radius: 999px; padding: 5px 14px; font-size: 0.8rem; font-weight: 800; cursor: pointer; font-family: inherit; box-shadow: 1.5px 2px 0 rgba(154,52,18,0.2); flex-shrink: 0; }
         .md-body-card { border-radius: 14px; padding: 13px 14px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
         .md-body-card.d-done { background: var(--done-bg); border: 1.5px solid var(--done-border); color: var(--done-text); }
         .md-body-card.d-plan { background: var(--plan-bg); border: 1.5px dashed var(--plan-border); color: var(--plan-text); }
         .md-body-card.d-leave { background: var(--leave-bg); border: 1.5px solid var(--leave-border); color: var(--leave-text); }
         .md-body-card.d-partial { background: var(--partial-bg); border: 1.5px solid var(--partial-border); color: var(--partial-text); }
+        .md-body-card.d-hol { background: var(--hol-bg); border: 1.5px dashed var(--hol-border); color: var(--hol-text); align-items: center; padding: 16px 12px; }
         .md-body-card.d-blank { background: #fffaf0; border: 1.5px dashed var(--card-border); color: var(--ink-muted); align-items: center; padding: 18px 12px; }
         .md-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         .md-time { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86rem; font-weight: 800; opacity: 0.9; }
@@ -287,6 +314,7 @@
         .list-table th { background: #fde68a; color: var(--ink); font-weight: 900; padding: 10px 6px; }
         .list-table th.col-note, .list-table td.col-note { width: 100%; text-align: left; }
         .weekend-row { background: #fdf5e8; }
+        .holiday-row { background: var(--hol-bg); color: var(--hol-text); }
         .leave-row { background: var(--leave-bg); color: var(--leave-text); }
         .partial-leave-row { background: var(--partial-bg); color: var(--partial-text); }
         .leave-control-group, .punch-control-group, .time-input-group { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
@@ -305,6 +333,7 @@
         .status-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
         .badge-done { background: var(--done-bg); color: var(--done-text); border: 1px solid var(--done-border); }
         .badge-plan, .badge-max { background: var(--plan-bg); color: var(--plan-text); border: 1px dashed var(--plan-border); }
+        .badge-hol { background: #ffd6e4; color: var(--hol-text); border: 1px solid var(--hol-border); }
         .badge-off { background: transparent; color: #b89f87; }
         .badge-leave { background: var(--leave-bg); color: var(--leave-text); border: 1px solid var(--leave-border); }
         .badge-partial-leave { background: var(--partial-bg); color: var(--partial-text); border: 1px solid var(--partial-border); }
@@ -337,44 +366,33 @@
         .modal-field-label { display: block; font-size: 0.82rem; font-weight: 800; color: var(--ink-muted); margin-bottom: 5px; }
         .modal-field-head .modal-field-label { margin-bottom: 0; }
         .modal-type-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--orange-soft); padding: 4px; border-radius: 12px; border: 1.5px solid var(--orange-border); }
+        .modal-type-pills.is-holiday { grid-template-columns: repeat(2, 1fr); }
         .modal-type-btn { padding: 7px 6px; border: none; background: transparent; color: var(--ink-muted); border-radius: 8px; font-weight: 800; font-size: 0.84rem; cursor: pointer; font-family: inherit; }
         .modal-type-btn.active { background: #fffdf7; color: var(--orange); box-shadow: 0 1px 2px rgba(74,53,37,0.12); }
         .modal-field select, .modal-field input[type="text"] { width: 100%; padding: 8px 10px; border: 1.5px solid var(--card-border); border-radius: 10px; font-size: 0.92rem; font-weight: 700; color: var(--ink); background: #fff; outline: none; font-family: inherit; }
         .modal-field select:focus, .modal-field input[type="text"]:focus { border-color: var(--orange); }
 
-        /* 備份與還原視窗樣式 */
-        .backup-protect-box {
-            background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 14px;
-            padding: 12px 14px; margin-bottom: 14px; color: #065f46;
-            font-size: 0.84rem; line-height: 1.5;
+        .modal-hol-notice {
+            background: var(--hol-bg); border: 1.5px solid var(--hol-border); color: var(--hol-text);
+            border-radius: 10px; padding: 7px 11px; font-size: 0.8rem; font-weight: 800; margin-bottom: 12px;
         }
+
+        /* 備份與還原視窗樣式 */
+        .backup-protect-box { background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; color: #065f46; font-size: 0.84rem; line-height: 1.5; }
         .backup-protect-title { font-weight: 900; font-size: 0.94rem; margin-bottom: 4px; color: #064e3b; }
         .backup-main-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-        .btn-bk-download {
-            background: #4f46e5; color: #fff; border: none; border-radius: 12px;
-            padding: 10px 8px; font-size: 0.88rem; font-weight: 800; cursor: pointer; font-family: inherit;
-            box-shadow: 0 2px 0 rgba(55,48,163,0.3);
-        }
+        .btn-bk-download { background: #4f46e5; color: #fff; border: none; border-radius: 12px; padding: 10px 8px; font-size: 0.88rem; font-weight: 800; cursor: pointer; font-family: inherit; box-shadow: 0 2px 0 rgba(55,48,163,0.3); }
         .btn-bk-download:hover { background: #4338ca; }
-        .btn-bk-import {
-            background: #fff; color: var(--ink); border: 1.5px solid var(--card-border); border-radius: 12px;
-            padding: 10px 8px; font-size: 0.88rem; font-weight: 800; cursor: pointer; font-family: inherit;
-        }
+        .btn-bk-import { background: #fff; color: var(--ink); border: 1.5px solid var(--card-border); border-radius: 12px; padding: 10px 8px; font-size: 0.88rem; font-weight: 800; cursor: pointer; font-family: inherit; }
         .btn-bk-import:hover { background: #fffaf0; border-color: var(--orange); }
         .backup-list-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 0.86rem; font-weight: 900; color: var(--ink); }
         .btn-bk-now { background: none; border: none; color: #e11d48; font-size: 0.82rem; font-weight: 900; cursor: pointer; font-family: inherit; padding: 2px 6px; border-radius: 6px; }
         .btn-bk-now:hover { background: #ffe4e6; }
         .backup-list-scroll { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
-        .backup-item {
-            display: flex; align-items: center; justify-content: space-between; gap: 10px;
-            background: #fff; border: 1.5px solid #e6d5c1; border-radius: 12px; padding: 10px 12px;
-        }
+        .backup-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; border: 1.5px solid #e6d5c1; border-radius: 12px; padding: 10px 12px; }
         .backup-item-time { font-size: 0.88rem; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
         .backup-item-sub { font-size: 0.76rem; color: var(--ink-muted); font-weight: 700; margin-top: 2px; }
-        .btn-bk-restore {
-            background: #f0fdf4; color: #059669; border: 1.5px solid #6ee7b7;
-            border-radius: 8px; padding: 5px 12px; font-size: 0.8rem; font-weight: 800; cursor: pointer; font-family: inherit; flex-shrink: 0;
-        }
+        .btn-bk-restore { background: #f0fdf4; color: #059669; border: 1.5px solid #6ee7b7; border-radius: 8px; padding: 5px 12px; font-size: 0.8rem; font-weight: 800; cursor: pointer; font-family: inherit; flex-shrink: 0; }
         .btn-bk-restore:hover { background: #dcfce7; }
         .backup-empty { text-align: center; padding: 16px; font-size: 0.82rem; color: var(--ink-muted); border: 1.5px dashed #e6d5c1; border-radius: 12px; }
 
@@ -408,7 +426,6 @@
         .result-banner.rb-done { background: var(--done-bg); border: 1.5px solid var(--done-border); color: var(--done-text); }
         .result-banner strong { font-size: 1.12rem; font-weight: 900; font-variant-numeric: tabular-nums; }
 
-        /* 上下箭頭＋大數字框時間選擇器 */
         .stepper-card { background: #fff; border: 1.5px solid #e6c69c; border-radius: 14px; padding: 8px 14px; display: grid; grid-template-columns: 1fr 18px 1fr; align-items: center; gap: 4px 6px; }
         .step-arrow { background: transparent; border: none; color: var(--orange); font-size: 0.9rem; font-weight: 900; cursor: pointer; padding: 3px 0; border-radius: 6px; line-height: 1; }
         .step-arrow:hover { background: #ffedd5; }
@@ -425,7 +442,6 @@
         .btn-chip-clear { background: none; border: none; color: #b89f87; font-size: 0.75rem; font-weight: 800; cursor: pointer; padding: 2px 6px; border-radius: 6px; font-family: inherit; }
         .btn-chip-clear:hover { color: #dc2626; background: #fee2e2; }
 
-        /* 格狀「時／分」選擇浮窗 */
         .grid-picker-backdrop { position: fixed; inset: 0; background: rgba(74,53,37,0.28); z-index: 9500; display: none; align-items: center; justify-content: center; padding: 16px; }
         .grid-picker-backdrop.open { display: flex; }
         .grid-picker-box { background: #fffdf7; border: 2px solid var(--ink); border-radius: 18px; width: 100%; max-width: 310px; padding: 14px 16px; box-shadow: 4px 5px 0 rgba(74,53,37,0.22); }
@@ -449,7 +465,7 @@
         .tp-grid-item.selected { background: var(--orange); color: #fff; }
         .tp-clear-btn { margin-top: 8px; width: 100%; padding: 5px; border: 1.5px solid var(--card-border); border-radius: 8px; background: #fff8eb; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
 
-        /* 專屬 A4 橫向列印樣式（強制印出電腦版月曆卡片 + 備註） */
+        /* 專屬 A4 橫向列印樣式 */
         @media print {
             @page { size: A4 landscape; margin: 6mm; }
             body {
@@ -463,52 +479,30 @@
             .memo-hint, .btn-add-memo, .btn-mini-del { display: none !important; }
 
             .print-header {
-                display: flex !important;
-                align-items: center;
-                justify-content: space-between;
-                padding-bottom: 6px;
-                margin-bottom: 8px;
-                border-bottom: 2px solid #4a3525;
-                font-weight: 900;
-                color: #4a3525;
+                display: flex !important; align-items: center; justify-content: space-between;
+                padding-bottom: 6px; margin-bottom: 8px; border-bottom: 2px solid #4a3525;
+                font-weight: 900; color: #4a3525;
             }
             .print-header-title { font-size: 16px; }
             .print-header-stats { font-size: 12px; }
 
             .main-wrap { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
-            #calendarViewSection {
-                display: block !important;
-                border: 1.5px solid #c9a77f !important;
-                box-shadow: none !important;
-                padding: 4px !important;
-                overflow: visible !important;
-                border-radius: 8px !important;
-            }
-            #calZoomInner {
-                zoom: 1 !important;
-                transform: none !important;
-                width: 100% !important;
-            }
+            #calendarViewSection { display: block !important; border: 1.5px solid #c9a77f !important; box-shadow: none !important; padding: 4px !important; overflow: visible !important; border-radius: 8px !important; }
+            #calZoomInner { zoom: 1 !important; transform: none !important; width: 100% !important; }
             .cal-table { min-width: 0 !important; width: 100% !important; border-spacing: 3px !important; }
             .cal-table th { padding: 4px 2px !important; font-size: 11px !important; }
             .cal-table tr { break-inside: avoid !important; page-break-inside: avoid !important; }
             .cal-cell { padding: 3px !important; }
             .cal-cell-inner { min-height: 62px !important; gap: 3px !important; }
             .cal-day-num { min-width: 18px !important; height: 18px !important; font-size: 11px !important; }
+            .hol-tag-pill { font-size: 9px !important; padding: 0 3px !important; }
             .done-check-pill { width: 15px !important; height: 15px !important; font-size: 9px !important; }
             .ot-card { padding: 3px 5px !important; box-shadow: none !important; border-radius: 6px !important; }
             .ot-card-time { font-size: 9px !important; }
             .ot-card-main { font-size: 11px !important; }
             .ot-card-note { font-size: 9px !important; padding: 1px 3px !important; }
 
-            .memo-section {
-                margin-top: 8px !important;
-                padding: 8px 12px !important;
-                box-shadow: none !important;
-                break-inside: avoid !important;
-                page-break-inside: avoid !important;
-                border-radius: 10px !important;
-            }
+            .memo-section { margin-top: 8px !important; padding: 8px 12px !important; box-shadow: none !important; break-inside: avoid !important; page-break-inside: avoid !important; border-radius: 10px !important; }
             .memo-section::before { display: none !important; }
             .memo-head { margin-bottom: 4px !important; }
             .memo-title { font-size: 12px !important; }
@@ -539,7 +533,6 @@
             </div>
         </div>
 
-        <!-- 依序為：備份、列印、電腦/手機版（圖標） -->
         <div class="header-tools">
             <input type="file" id="importJsonFile" accept=".json" style="display:none;" onchange="handleImportJson(event)">
             <button type="button" class="btn-hdr" onclick="openBackupModal()">💾 備份</button>
@@ -550,13 +543,11 @@
 </header>
 
 <main class="main-wrap">
-    <!-- 列印專用標題列 -->
     <div class="print-header" id="printHeader">
         <span class="print-header-title" id="printTitleText">加班系統</span>
         <span class="print-header-stats" id="printStatsText"></span>
     </div>
 
-    <!-- 控制與精簡統計卡片 -->
     <section class="panel-card">
         <div class="controls-row">
             <div class="month-nav">
@@ -598,6 +589,7 @@
             <div class="legend-items">
                 <span class="lg-pill lg-done">✓ 已完成</span>
                 <span class="lg-pill lg-plan">預計規劃</span>
+                <span class="lg-pill lg-hol">國定假日</span>
                 <span class="lg-pill lg-leave">休假</span>
                 <span class="lg-pill lg-partial">部分休假</span>
             </div>
@@ -610,7 +602,6 @@
         <span>預計假日需補：<strong id="weekendDeficit">0時</strong></span>
     </div>
 
-    <!-- 電腦版縮放控制列 -->
     <div class="zoom-toolbar" id="zoomToolbar">
         <span class="zoom-label">🔍 畫面縮放</span>
         <div class="zoom-controls">
@@ -622,7 +613,6 @@
         </div>
     </div>
 
-    <!-- 手機版：上方迷你月曆 + 下方當日明細卡片 -->
     <section class="mobile-cal-wrap" id="mobileCalWrap">
         <div class="mini-cal-card">
             <table class="mini-cal-table">
@@ -638,7 +628,6 @@
         <div class="mobile-detail-card" id="mobileDetailCard"></div>
     </section>
 
-    <!-- 電腦版：月曆卡片視圖（支援左右滑動＋縮放） -->
     <section id="calendarViewSection" class="cal-scroll">
         <div class="cal-zoom-inner" id="calZoomInner">
             <table class="cal-table" id="desktopCalTable">
@@ -653,7 +642,6 @@
         </div>
     </section>
 
-    <!-- 條列清單視圖 -->
     <section id="listViewSection" class="table-scroll-wrapper" style="display: none;">
         <table class="list-table">
             <thead>
@@ -667,7 +655,6 @@
         </table>
     </section>
 
-    <!-- 本月記事板 / 備註 -->
     <section class="memo-section">
         <div class="memo-head">
             <h2 class="memo-title">
@@ -732,9 +719,11 @@
             <button type="button" class="modal-close" onclick="closeDayModal()">&times;</button>
         </div>
         <div class="modal-body">
+            <div class="modal-hol-notice" id="modalHolidayNotice" style="display:none;"></div>
+
             <div class="modal-field">
                 <span class="modal-field-label">當日狀態</span>
-                <div class="modal-type-pills">
+                <div class="modal-type-pills" id="modalTypePills">
                     <button type="button" class="modal-type-btn" id="mBtnWork" onclick="setModalType('work')">加班日</button>
                     <button type="button" class="modal-type-btn" id="mBtnLeave" onclick="setModalType('leave')">休假</button>
                     <button type="button" class="modal-type-btn" id="mBtnNoOt" onclick="setModalType('no-ot')">不加班</button>
@@ -863,7 +852,7 @@
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import { getDatabase, ref, onValue, set, get } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
     const firebaseConfig = {
         databaseURL: "https://overtime-sg-default-rtdb.asia-southeast1.firebasedatabase.app"
@@ -872,13 +861,47 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
+    // 行政院人事行政總處 116 年（2027 年）政府行政機關辦公日曆表 + 2026/12/25 行憲紀念日
+    const HOLIDAYS_TW = {
+        '2026-12-25': '行憲紀念日',
+        '2027-01-01': '元旦',
+        '2027-02-04': '小年夜',
+        '2027-02-05': '除夕',
+        '2027-02-06': '初一',
+        '2027-02-07': '初二',
+        '2027-02-08': '初三',
+        '2027-02-09': '春節補假',
+        '2027-02-10': '春節補假',
+        '2027-02-28': '和平紀念日',
+        '2027-03-01': '228補假',
+        '2027-04-04': '兒童節',
+        '2027-04-05': '清明節',
+        '2027-04-06': '兒童節補假',
+        '2027-04-30': '勞動節補假',
+        '2027-05-01': '勞動節',
+        '2027-06-09': '端午節',
+        '2027-09-15': '中秋節',
+        '2027-09-28': '教師節',
+        '2027-10-10': '國慶日',
+        '2027-10-11': '國慶補假',
+        '2027-10-25': '光復節',
+        '2027-12-24': '行憲補假',
+        '2027-12-25': '行憲紀念日',
+        '2027-12-31': '元旦補假'
+    };
+
+    function getHolidayName(dateStr) {
+        return HOLIDAYS_TW[dateStr] || '';
+    }
+
     const STANDARD_WORK_MINS = 8 * 60;
     const LUNCH_BREAK_MINS = 60;
     const AUTO_BACKUP_KEY = 'overtime_auto_backups_v1';
     const MAX_AUTO_BACKUPS = 10;
 
-    function calcBaseShiftMins(isWeekend, isLeave, leaveHoursVal) {
-        if (isWeekend) return 0;
+    // 週末與國定假日的應上班時數皆為 0，加班時數直接依實際工時全數計算
+    function calcBaseShiftMins(isOffDay, isLeave, leaveHoursVal) {
+        if (isOffDay) return 0;
         if (isLeave && leaveHoursVal === 'all') return 0;
         const leaveHours = isLeave ? (parseInt(leaveHoursVal, 10) || 0) : 0;
         const workMins = Math.max(0, STANDARD_WORK_MINS - leaveHours * 60);
@@ -1045,10 +1068,7 @@
 
     window.clearMonthDataWithConfirm = function() {
         const val = document.getElementById('confirmClearInput').value.trim();
-        if (val !== '清空') {
-            alert('請先在輸入框中完整輸入「清空」兩字！');
-            return;
-        }
+        if (val !== '清空') { alert('請先在輸入框中完整輸入「清空」兩字！'); return; }
         saveAutoBackup('清空前自動備份', true);
         const ym = document.getElementById('yearMonth').value;
         const h = document.getElementById('dailyLimitHours').value;
@@ -1176,10 +1196,13 @@
                 isSyncingFromCloud = true;
                 try {
                     localStorage.setItem(getStorageKey(), JSON.stringify(cloudObj));
-                    generateCalendar(false);
+                    const hadStrippedHolidayLeave = generateCalendar(false);
                     saveAutoBackup('雲端同步備份');
                     const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
                     setSyncStatus('', `雲端已同步（${nowStr}）`);
+                    if (hadStrippedHolidayLeave) {
+                        setTimeout(() => { window.saveData(true); }, 250);
+                    }
                 } finally { isSyncingFromCloud = false; }
             } else if (localObj && localObj.days && Object.keys(localObj.days).length > 0 && (!cloudObj || localTime > cloudTime)) {
                 pushToCloudNow();
@@ -1239,6 +1262,15 @@
                         if (k.startsWith('overtime_data_')) {
                             try {
                                 const obj = JSON.parse(imported[k]);
+                                // 匯入時同步清除國定假日的休假標記
+                                if (obj && obj.days) {
+                                    Object.keys(obj.days).forEach(dStr => {
+                                        if (getHolidayName(dStr) && obj.days[dStr].isLeave) {
+                                            obj.days[dStr].isLeave = false;
+                                            obj.days[dStr].leaveHours = 'all';
+                                        }
+                                    });
+                                }
                                 obj.updatedAt = Date.now();
                                 localStorage.setItem(k, JSON.stringify(obj));
                                 monthsToPush[k.replace('overtime_data_', '')] = obj;
@@ -1361,13 +1393,18 @@
         if (btn) btn.style.visibility = (tr.querySelector(`.${prefix}-hh`).value.trim() !== '' || tr.querySelector(`.${prefix}-mm`).value.trim() !== '') ? 'visible' : 'hidden';
     }
 
+    function isRowOffDay(tr) {
+        const wd = parseInt(tr.dataset.weekday, 10);
+        const isWeekend = (wd === 0 || wd === 6);
+        return isWeekend || Boolean(tr.dataset.holiday);
+    }
+
     function syncOvertimeFromActualOut(tr) {
         const inVal = getRowTime24(tr, 'in'), outVal = getRowTime24(tr, 'out');
         if (!inVal || !outVal) return;
         const isLeave = tr.querySelector('.chk-leave').checked, leaveHoursVal = tr.querySelector('.select-leave-hours').value;
         if (isLeave && leaveHoursVal === 'all') { tr.querySelector('.input-hours').value = ''; tr.querySelector('.input-mins').value = ''; return; }
-        const weekDay = parseInt(tr.dataset.weekday), isWeekend = (weekDay === 0 || weekDay === 6);
-        const baseShiftMins = calcBaseShiftMins(isWeekend, isLeave, leaveHoursVal);
+        const baseShiftMins = calcBaseShiftMins(isRowOffDay(tr), isLeave, leaveHoursVal);
         const [inH, inM] = inVal.split(':').map(Number), [outH, outM] = outVal.split(':').map(Number);
         let outTotal = outH * 60 + outM; if (outTotal < inH * 60 + inM) outTotal += 1440;
         const otMins = Math.max(0, outTotal - (inH * 60 + inM + baseShiftMins));
@@ -1524,11 +1561,12 @@
         const chkL = tr.querySelector('.chk-leave').checked, lv = tr.querySelector('.select-leave-hours').value, chkN = tr.querySelector('.chk-no-ot').checked;
         if (chkL) tr.className = (lv === 'all') ? 'leave-row' : 'partial-leave-row';
         else if (chkN) tr.className = 'no-ot-row';
+        else if (tr.dataset.holiday) tr.className = 'holiday-row';
         else { const wd = parseInt(tr.dataset.weekday); tr.className = (wd === 0 || wd === 6) ? 'weekend-row' : ''; }
     }
 
     function generateCalendar(shouldSyncToCloud = true) {
-        const ym = document.getElementById('yearMonth').value; if (!ym) return;
+        const ym = document.getElementById('yearMonth').value; if (!ym) return false;
         const [year, month] = ym.split('-').map(Number), daysInMonth = new Date(year, month, 0).getDate();
         const savedData = JSON.parse(localStorage.getItem(getStorageKey()) || '{}');
         document.getElementById('targetHours').value = savedData.targetHours !== undefined ? savedData.targetHours : 37;
@@ -1542,21 +1580,44 @@
 
         const tbody = document.getElementById('calendarBody'); tbody.innerHTML = '';
         const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
+        let strippedAnyHolidayLeave = false;
+
         for (let day = 1; day <= daysInMonth; day++) {
             const wd = new Date(year, month - 1, day).getDay();
             const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const holName = getHolidayName(dateStr);
             const existing = (savedData.days && savedData.days[dateStr]) || {};
             const pIn = parseTimeValue(existing.punchIn || '', 'AM'), pOut = parseTimeValue(existing.punchOut || '', 'PM');
-            const isWork = existing.isWork !== undefined ? existing.isWork : (wd >= 1 && wd <= 5);
-            const isLeave = Boolean(existing.isLeave), isNoOt = Boolean(existing.isNoOt);
+
+            // 國定假日預設不是加班日（除非使用者手動存過 isWork: true）
+            const defaultIsWork = (wd >= 1 && wd <= 5) && !holName;
+            const isWork = existing.isWork !== undefined ? existing.isWork : defaultIsWork;
+
+            // 若休假輸入在國定假日上，直接刪除該筆休假標記
+            let isLeave = Boolean(existing.isLeave);
+            let leaveHoursVal = existing.leaveHours || 'all';
+            if (holName && isLeave) {
+                isLeave = false;
+                leaveHoursVal = 'all';
+                strippedAnyHolidayLeave = true;
+            }
+            const isNoOt = Boolean(existing.isNoOt);
+
             const tr = document.createElement('tr');
             tr.id = `row-${dateStr}`; tr.dataset.date = dateStr; tr.dataset.weekday = wd; tr.dataset.day = day;
+            tr.dataset.holiday = holName;
             tr.dataset.manualPlannedMins = (existing.manualPlannedMins !== undefined && existing.manualPlannedMins !== null && existing.manualPlannedMins !== '')
                 ? String(existing.manualPlannedMins) : '';
+
+            const holBadgeHtml = holName ? `<span class="list-hol-tag">${escapeHtml(holName)}</span>` : '';
+            const leaveCellInner = holName
+                ? `<span style="font-size:0.75rem;color:var(--hol-text);font-weight:800;">國定</span><input type="checkbox" class="chk-leave" style="display:none;"><select class="select-leave-hours" style="display:none;"><option value="all">全天</option></select>`
+                : `<div class="leave-control-group"><input type="checkbox" class="chk-leave" ${isLeave?'checked':''} onchange="onRowChange('${dateStr}',event)"><select class="select-leave-hours" style="display:${isLeave?'inline-block':'none'};" onchange="onLeaveHoursChange('${dateStr}')">${buildLeaveHoursOptions(leaveHoursVal)}</select></div>`;
+
             tr.innerHTML = `
-                <td>${month}/${day}</td><td>週${weekNames[wd]}</td>
+                <td>${month}/${day}${holBadgeHtml}</td><td>週${weekNames[wd]}</td>
                 <td><input type="checkbox" class="chk-work" ${isWork?'checked':''} onchange="onRowChange('${dateStr}',event)"></td>
-                <td><div class="leave-control-group"><input type="checkbox" class="chk-leave" ${isLeave?'checked':''} onchange="onRowChange('${dateStr}',event)"><select class="select-leave-hours" style="display:${isLeave?'inline-block':'none'};" onchange="onLeaveHoursChange('${dateStr}')">${buildLeaveHoursOptions(existing.leaveHours)}</select></div></td>
+                <td>${leaveCellInner}</td>
                 <td><input type="checkbox" class="chk-no-ot" ${isNoOt?'checked':''} onchange="onRowChange('${dateStr}',event)"></td>
                 <td><div class="punch-control-group"><select class="select-punch-ampm select-ampm" onchange="onAmpmSelectChange('${dateStr}','in')"><option value="AM" ${pIn.ampm==='AM'?'selected':''}>上午</option><option value="PM" ${pIn.ampm==='PM'?'selected':''}>下午</option></select><div class="custom-time-box time-box-in" onclick="openTimePopover('${dateStr}','in',event)"><input type="text" inputmode="numeric" class="time-part-input punch-hh" maxlength="2" placeholder="--" value="${pIn.hh}" oninput="onTimePartInput('${dateStr}','in','hh',this)" onblur="onTimePartBlur('${dateStr}','in','hh',this)"><span class="time-colon">:</span><input type="text" inputmode="numeric" class="time-part-input punch-mm" maxlength="2" placeholder="--" value="${pIn.mm}" oninput="onTimePartInput('${dateStr}','in','mm',this)" onblur="onTimePartBlur('${dateStr}','in','mm',this)"><button type="button" class="btn-clear-punch btn-clear-punch-in" style="visibility:${(pIn.hh||pIn.mm)?'visible':'hidden'};" onclick="clearPunchTime('${dateStr}','in',event)">✕</button></div></div></td>
                 <td><div class="punch-control-group"><select class="select-punch-out-ampm select-ampm" onchange="onAmpmSelectChange('${dateStr}','out')"><option value="AM" ${pOut.ampm==='AM'?'selected':''}>上午</option><option value="PM" ${pOut.ampm==='PM'?'selected':''}>下午</option></select><div class="custom-time-box time-box-out" onclick="openTimePopover('${dateStr}','out',event)"><input type="text" inputmode="numeric" class="time-part-input punch-out-hh" maxlength="2" placeholder="--" value="${pOut.hh}" oninput="onTimePartInput('${dateStr}','out','hh',this)" onblur="onTimePartBlur('${dateStr}','out','hh',this)"><span class="time-colon">:</span><input type="text" inputmode="numeric" class="time-part-input punch-out-mm" maxlength="2" placeholder="--" value="${pOut.mm}" oninput="onTimePartInput('${dateStr}','out','mm',this)" onblur="onTimePartBlur('${dateStr}','out','mm',this)"><button type="button" class="btn-clear-punch btn-clear-punch-out" style="visibility:${(pOut.hh||pOut.mm)?'visible':'hidden'};" onclick="clearPunchTime('${dateStr}','out',event)">✕</button></div></div></td>
@@ -1570,7 +1631,8 @@
             tbody.appendChild(tr);
         }
         ensureSelectedMobileDate();
-        calculateOvertime(shouldSyncToCloud);
+        calculateOvertime(shouldSyncToCloud || strippedAnyHolidayLeave);
+        return strippedAnyHolidayLeave;
     }
 
     function renderCalendarGrid() {
@@ -1597,6 +1659,7 @@
                     }
                     const tr = rows[idx];
                     const dateStr = tr.dataset.date, day = tr.dataset.day;
+                    const holName = tr.dataset.holiday || '';
                     const isToday = dateStr === todayStr;
                     const isWeekend = c >= 5;
                     const isWork = tr.querySelector('.chk-work').checked;
@@ -1635,12 +1698,19 @@
                         noteHtml = `<div class="ot-card-note">${escapeHtml(note)}</div>`;
                     }
 
-                    const cellCls = ['cal-cell', isWeekend ? 'weekend-cell' : '', isToday ? 'today-cell' : '', (!hasCard && !note) ? 'is-blank' : ''].filter(Boolean).join(' ');
+                    const holPill = holName ? `<span class="hol-tag-pill" title="${escapeHtml(holName)}">${escapeHtml(holName)}</span>` : '';
+                    const cellCls = [
+                        'cal-cell',
+                        holName ? 'holiday-cell' : (isWeekend ? 'weekend-cell' : ''),
+                        isToday ? 'today-cell' : '',
+                        (!hasCard && !note && !holName) ? 'is-blank' : ''
+                    ].filter(Boolean).join(' ');
+
                     html += `
                         <td class="${cellCls}" onclick="openDayModal('${dateStr}')">
                             <div class="cal-cell-inner">
                                 <div class="cal-cell-head">
-                                    <span class="cal-day-num">${day}</span>
+                                    <span class="cal-day-wrap"><span class="cal-day-num">${day}</span>${holPill}</span>
                                     ${headIcon}
                                 </div>
                                 ${hasCard ? `<div class="ot-card ${cardClass}">${timeHtml}${mainHtml}${noteHtml}</div>` : noteHtml}
@@ -1666,6 +1736,7 @@
                     }
                     const tr = rows[idx];
                     const dateStr = tr.dataset.date, day = tr.dataset.day;
+                    const holName = tr.dataset.holiday || '';
                     const isToday = dateStr === todayStr;
                     const isSelected = dateStr === selectedMobileDate;
                     const isWeekend = c >= 5;
@@ -1679,17 +1750,24 @@
                     const note = tr.querySelector('.input-note').value.trim();
                     const plannedMins = parseInt(tr.dataset.plannedMins || '-1', 10);
 
+                    const holLabelHtml = holName ? `<span class="mini-hol-name">${escapeHtml(holName.replace('補假','補'))}</span>` : '';
                     let badgeHtml = '';
                     if (otMins > 0) badgeHtml = `<span class="mini-badge b-done">${formatColonMins(otMins)}</span>`;
                     else if (isLeave) badgeHtml = `<span class="mini-badge ${leaveH === 'all' ? 'b-leave' : 'b-partial'}">${leaveH === 'all' ? '休假' : `休${leaveH}h`}</span>`;
                     else if (!isNoOt && isWork && plannedMins > 0) badgeHtml = `<span class="mini-badge b-plan">${formatColonMins(plannedMins)}</span>`;
 
                     const noteDot = note ? '<span class="mini-dot-note"></span>' : '';
-                    const mCls = ['mini-cell', isWeekend ? 'weekend-cell' : '', isToday ? 'today-cell' : '', isSelected ? 'selected-cell' : '', (!badgeHtml && !note) ? 'is-blank' : ''].filter(Boolean).join(' ');
+                    const mCls = [
+                        'mini-cell',
+                        holName ? 'holiday-cell' : (isWeekend ? 'weekend-cell' : ''),
+                        isToday ? 'today-cell' : '',
+                        isSelected ? 'selected-cell' : '',
+                        (!badgeHtml && !note && !holName) ? 'is-blank' : ''
+                    ].filter(Boolean).join(' ');
                     mHtml += `
                         <td class="${mCls}" onclick="selectMobileDay('${dateStr}')">
                             <span class="mini-day-num">${day}</span>
-                            ${badgeHtml}${noteDot}
+                            ${holLabelHtml}${badgeHtml}${noteDot}
                         </td>`;
                 }
                 mHtml += '</tr>';
@@ -1711,6 +1789,8 @@
         const [, m, d] = selectedMobileDate.split('-');
         const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
         const dateTitle = `${Number(m)}/${Number(d)}（週${weekNames[parseInt(tr.dataset.weekday)]}）`;
+        const holName = tr.dataset.holiday || '';
+        const holPill = holName ? `<span class="md-hol-pill">${escapeHtml(holName)}</span>` : '';
 
         const isWork = tr.querySelector('.chk-work').checked;
         const isLeave = tr.querySelector('.chk-leave').checked;
@@ -1733,11 +1813,13 @@
             bodyHtml = `<div class="md-body-card ${leaveH === 'all' ? 'd-leave' : 'd-partial'}" onclick="openDayModal('${selectedMobileDate}')"><div class="md-top-row"><span class="md-time">${(leaveH !== 'all' && punchIn) ? `${punchIn} – ${offText || '--:--'}` : '休假'}</span><span class="md-pill">${leaveH === 'all' ? '全天休假' : `休假 ${leaveH} 小時`}</span></div><div class="md-main">${leaveH === 'all' ? '休假' : `休${leaveH}時`}</div>${note ? `<div class="md-note">${escapeHtml(note)}</div>` : ''}</div>`;
         } else if (!isNoOt && isWork && plannedMins > 0) {
             bodyHtml = `<div class="md-body-card d-plan" onclick="openDayModal('${selectedMobileDate}')"><div class="md-top-row"><span class="md-time">${punchIn ? `${punchIn} – ${offText || '--:--'}` : '尚未打卡'}</span><span class="md-pill">${isPinned ? '📌 手動預計' : '預計規劃'}</span></div><div class="md-main">預計 ${formatCompactMins(plannedMins)}</div>${note ? `<div class="md-note">${escapeHtml(note)}</div>` : ''}</div>`;
+        } else if (holName) {
+            bodyHtml = `<div class="md-body-card d-hol" onclick="openDayModal('${selectedMobileDate}')"><div>${note ? escapeHtml(note) : `${escapeHtml(holName)}（國定放假日），如需加班請點此登記`}</div></div>`;
         } else {
             bodyHtml = `<div class="md-body-card d-blank" onclick="openDayModal('${selectedMobileDate}')"><div>${note ? escapeHtml(note) : '這天沒有加班紀錄，點此新增'}</div></div>`;
         }
 
-        container.innerHTML = `<div class="md-head"><span class="md-date">📅 ${dateTitle}</span><button type="button" class="md-edit-btn" onclick="openDayModal('${selectedMobileDate}')">編輯</button></div>${bodyHtml}`;
+        container.innerHTML = `<div class="md-head"><div class="md-date-wrap"><span class="md-date">📅 ${dateTitle}</span>${holPill}</div><button type="button" class="md-edit-btn" onclick="openDayModal('${selectedMobileDate}')">編輯</button></div>${bodyHtml}`;
     }
 
     /* ======= 彈窗：事前規劃 / 實際打卡 二選一 ======= */
@@ -1768,8 +1850,7 @@
         const leaveH = document.getElementById('mLeaveHours').value;
         if (modalType === 'leave' && leaveH === 'all') return 0;
         const tr = document.getElementById(`row-${modalEditingDate}`);
-        const isWeekend = (parseInt(tr.dataset.weekday) === 0 || parseInt(tr.dataset.weekday) === 6);
-        const base = calcBaseShiftMins(isWeekend, modalType === 'leave', leaveH);
+        const base = calcBaseShiftMins(isRowOffDay(tr), modalType === 'leave', leaveH);
         const [inH, inM] = modalPunchIn.split(':').map(Number);
         const [outH, outM] = modalPunchOut.split(':').map(Number);
         let outTot = outH * 60 + outM;
@@ -1778,13 +1859,31 @@
     }
 
     function refreshModalUI() {
+        const tr = modalEditingDate ? document.getElementById(`row-${modalEditingDate}`) : null;
+        const holName = tr ? (tr.dataset.holiday || '') : '';
+        const noticeEl = document.getElementById('modalHolidayNotice');
+        const pillsEl = document.getElementById('modalTypePills');
+        const leaveBtn = document.getElementById('mBtnLeave');
+
+        if (holName) {
+            noticeEl.style.display = 'block';
+            noticeEl.innerText = `🎌 此日為國定假日「${holName}」（不計入請假；若需加班請選「加班日」登記）`;
+            leaveBtn.style.display = 'none';
+            pillsEl.classList.add('is-holiday');
+            if (modalType === 'leave') modalType = 'no-ot';
+        } else {
+            noticeEl.style.display = 'none';
+            leaveBtn.style.display = '';
+            pillsEl.classList.remove('is-holiday');
+        }
+
         const leaveH = document.getElementById('mLeaveHours').value;
         const isFullLeave = (modalType === 'leave' && leaveH === 'all');
 
         document.getElementById('mBtnWork').classList.toggle('active', modalType === 'work');
-        document.getElementById('mBtnLeave').classList.toggle('active', modalType === 'leave');
+        leaveBtn.classList.toggle('active', modalType === 'leave');
         document.getElementById('mBtnNoOt').classList.toggle('active', modalType === 'no-ot');
-        document.getElementById('modalLeaveHoursWrap').style.display = modalType === 'leave' ? 'block' : 'none';
+        document.getElementById('modalLeaveHoursWrap').style.display = (modalType === 'leave' && !holName) ? 'block' : 'none';
         document.getElementById('modalInWrap').style.display = isFullLeave ? 'none' : 'block';
         document.getElementById('modalModeSection').style.display = isFullLeave ? 'none' : 'block';
 
@@ -1807,13 +1906,11 @@
 
         const offBannerLabel = document.getElementById('mPlanOffLabel');
         const offBannerVal = document.getElementById('mPlanOffVal');
-        if (!modalEditingDate || !modalPunchIn) {
+        if (!tr || !modalPunchIn) {
             offBannerLabel.innerText = '填入上班時間即可計算';
             offBannerVal.innerText = '--:--';
         } else {
-            const tr = document.getElementById(`row-${modalEditingDate}`);
-            const isWeekend = (parseInt(tr.dataset.weekday) === 0 || parseInt(tr.dataset.weekday) === 6);
-            const base = calcBaseShiftMins(isWeekend, modalType === 'leave', leaveH);
+            const base = calcBaseShiftMins(isRowOffDay(tr), modalType === 'leave', leaveH);
             const extra = (modalType === 'work') ? getEffectiveModalPlanMins() : 0;
             const [ih, im] = modalPunchIn.split(':').map(Number);
             offBannerLabel.innerText = extra > 0 ? `今日可下班（含預計 ${formatCompactMins(extra)}）` : '今日應下班時間';
@@ -1839,8 +1936,7 @@
         if (cur && cur.includes(':')) { [h, m] = cur.split(':').map(Number); }
         else if (field === 'out' && modalPunchIn && modalEditingDate) {
             const tr = document.getElementById(`row-${modalEditingDate}`);
-            const isWeekend = (parseInt(tr.dataset.weekday) === 0 || parseInt(tr.dataset.weekday) === 6);
-            const base = calcBaseShiftMins(isWeekend, modalType === 'leave', document.getElementById('mLeaveHours').value);
+            const base = calcBaseShiftMins(isRowOffDay(tr), modalType === 'leave', document.getElementById('mLeaveHours').value);
             const [ih, im] = modalPunchIn.split(':').map(Number);
             const tot = (ih * 60 + im + base) % 1440;
             h = Math.floor(tot / 60); m = tot % 60;
@@ -1856,8 +1952,7 @@
         if (!modalPunchOut || !modalPunchOut.includes(':')) {
             if (modalPunchIn && modalEditingDate) {
                 const tr = document.getElementById(`row-${modalEditingDate}`);
-                const isWeekend = (parseInt(tr.dataset.weekday) === 0 || parseInt(tr.dataset.weekday) === 6);
-                const base = calcBaseShiftMins(isWeekend, modalType === 'leave', document.getElementById('mLeaveHours').value);
+                const base = calcBaseShiftMins(isRowOffDay(tr), modalType === 'leave', document.getElementById('mLeaveHours').value);
                 const [ih, im] = modalPunchIn.split(':').map(Number);
                 const tot = ((ih * 60 + im + base + mins) % 1440 + 1440) % 1440;
                 modalPunchOut = `${String(Math.floor(tot / 60)).padStart(2, '0')}:${String(tot % 60).padStart(2, '0')}`;
@@ -1912,7 +2007,13 @@
         const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
         document.getElementById('modalDayTitle').innerText = `${Number(m)}/${Number(d)}（週${weekNames[parseInt(tr.dataset.weekday)]}）`;
         const isLeave = tr.querySelector('.chk-leave').checked, isNoOt = tr.querySelector('.chk-no-ot').checked;
-        modalType = isLeave ? 'leave' : (isNoOt ? 'no-ot' : 'work');
+        const isWork = tr.querySelector('.chk-work').checked;
+        const holName = tr.dataset.holiday || '';
+        if (holName) {
+            modalType = isWork ? 'work' : 'no-ot';
+        } else {
+            modalType = isLeave ? 'leave' : (isNoOt ? 'no-ot' : 'work');
+        }
         document.getElementById('mLeaveHours').value = tr.querySelector('.select-leave-hours').value || 'all';
         modalPunchIn = getRowTime24(tr, 'in') || '';
         modalPunchOut = getRowTime24(tr, 'out') || '';
@@ -1931,15 +2032,17 @@
         if (!modalEditingDate) return;
         saveAutoBackup('修改紀錄前備份');
         const tr = document.getElementById(`row-${modalEditingDate}`); if (!tr) return;
+        const holName = tr.dataset.holiday || '';
+        const effectiveType = (holName && modalType === 'leave') ? 'no-ot' : modalType;
         const leaveH = document.getElementById('mLeaveHours').value || 'all';
-        tr.querySelector('.chk-work').checked = (modalType === 'work');
-        tr.querySelector('.chk-leave').checked = (modalType === 'leave');
-        tr.querySelector('.chk-no-ot').checked = (modalType === 'no-ot');
+        tr.querySelector('.chk-work').checked = (effectiveType === 'work');
+        tr.querySelector('.chk-leave').checked = (effectiveType === 'leave');
+        tr.querySelector('.chk-no-ot').checked = (effectiveType === 'no-ot');
         tr.querySelector('.select-leave-hours').value = leaveH;
-        tr.querySelector('.select-leave-hours').style.display = (modalType === 'leave') ? 'inline-block' : 'none';
+        tr.querySelector('.select-leave-hours').style.display = (effectiveType === 'leave') ? 'inline-block' : 'none';
         tr.querySelector('.input-note').value = document.getElementById('mNote').value || '';
 
-        if (modalType === 'leave' && leaveH === 'all') {
+        if (effectiveType === 'leave' && leaveH === 'all') {
             setRowTime24(tr, 'in', ''); setRowTime24(tr, 'out', '');
             tr.querySelector('.input-hours').value = ''; tr.querySelector('.input-mins').value = '';
             tr.dataset.manualPlannedMins = '';
@@ -1952,7 +2055,7 @@
         } else {
             setRowTime24(tr, 'in', modalPunchIn || ''); setRowTime24(tr, 'out', '');
             tr.querySelector('.input-hours').value = ''; tr.querySelector('.input-mins').value = '';
-            tr.dataset.manualPlannedMins = (modalType === 'work' && modalManualPlannedMins !== null) ? String(modalManualPlannedMins) : '';
+            tr.dataset.manualPlannedMins = (effectiveType === 'work' && modalManualPlannedMins !== null) ? String(modalManualPlannedMins) : '';
         }
         applyRowHighlightClass(tr); calculateOvertime(true); closeDayModal();
     };
@@ -1969,6 +2072,7 @@
     window.onLeaveHoursChange = function(dateStr) { const tr = document.getElementById(`row-${dateStr}`); applyRowHighlightClass(tr); syncOvertimeFromActualOut(tr); calculateOvertime(true); };
     window.onRowChange = function(dateStr, e) {
         const tr = document.getElementById(`row-${dateStr}`), cW = tr.querySelector('.chk-work'), cL = tr.querySelector('.chk-leave'), cN = tr.querySelector('.chk-no-ot');
+        if (tr.dataset.holiday && cL.checked) cL.checked = false;
         if (e && e.target) {
             if (e.target.classList.contains('chk-leave') && cL.checked) { cW.checked = false; cN.checked = false; tr.dataset.manualPlannedMins = ''; }
             else if (e.target.classList.contains('chk-no-ot') && cN.checked) { cW.checked = false; cL.checked = false; tr.dataset.manualPlannedMins = ''; }
@@ -1986,9 +2090,12 @@
         if (!pushCloud) return;
         const daysData = {};
         document.querySelectorAll('#calendarBody tr').forEach(tr => {
+            const isHoliday = Boolean(tr.dataset.holiday);
             daysData[tr.dataset.date] = {
-                isWork: tr.querySelector('.chk-work').checked, isLeave: tr.querySelector('.chk-leave').checked,
-                leaveHours: tr.querySelector('.select-leave-hours').value, isNoOt: tr.querySelector('.chk-no-ot').checked,
+                isWork: tr.querySelector('.chk-work').checked,
+                isLeave: isHoliday ? false : tr.querySelector('.chk-leave').checked,
+                leaveHours: isHoliday ? 'all' : tr.querySelector('.select-leave-hours').value,
+                isNoOt: tr.querySelector('.chk-no-ot').checked,
                 punchIn: getRowTime24(tr, 'in'), punchOut: getRowTime24(tr, 'out'),
                 hours: tr.querySelector('.input-hours').value, mins: tr.querySelector('.input-mins').value,
                 manualPlannedMins: tr.dataset.manualPlannedMins !== '' ? parseInt(tr.dataset.manualPlannedMins, 10) : null,
@@ -2016,8 +2123,7 @@
             offCol.innerHTML = `<span class="off-time-display ${effectiveOtMins>0?'has-ot':''}">${formatMinutesToClock(outTot)}</span>`;
             return;
         }
-        const wd = parseInt(tr.dataset.weekday), isWeekend = (wd === 0 || wd === 6);
-        const base = calcBaseShiftMins(isWeekend, isLeave, lv);
+        const base = calcBaseShiftMins(isRowOffDay(tr), isLeave, lv);
         const [ih, im] = pIn.split(':').map(Number);
         offCol.innerHTML = `<span class="off-time-display ${effectiveOtMins>0?'has-ot':''}">${formatMinutesToClock(ih*60+im+base+effectiveOtMins)}</span>`;
     }
@@ -2036,6 +2142,7 @@
             const cW = tr.querySelector('.chk-work').checked, cL = tr.querySelector('.chk-leave').checked, lv = tr.querySelector('.select-leave-hours').value, cN = tr.querySelector('.chk-no-ot').checked;
             const h = parseInt(tr.querySelector('.input-hours').value) || 0, m = parseInt(tr.querySelector('.input-mins').value) || 0, rm = h * 60 + m, sc = tr.querySelector('.status-col');
             const mp = tr.dataset.manualPlannedMins;
+            const holName = tr.dataset.holiday || '';
 
             if (rm > 0) {
                 actualMins += rm;
@@ -2045,7 +2152,7 @@
                 sc.innerHTML = lv === 'all' ? '<span class="status-badge badge-leave">休假</span>' : `<span class="status-badge badge-partial-leave">休${lv}時</span>`;
                 updateRowOffTime(tr, 0);
             } else if (cN) {
-                sc.innerHTML = '<span class="status-badge badge-off">-</span>';
+                sc.innerHTML = holName ? `<span class="status-badge badge-hol">${escapeHtml(holName)}</span>` : '<span class="status-badge badge-off">-</span>';
                 updateRowOffTime(tr, 0);
             } else if (cW) {
                 if (mp !== undefined && mp !== '') {
@@ -2059,7 +2166,7 @@
                     sc.innerHTML = '<span class="status-badge badge-plan">待分配</span>';
                 }
             } else {
-                sc.innerHTML = '<span class="status-badge badge-off">-</span>';
+                sc.innerHTML = holName ? `<span class="status-badge badge-hol">${escapeHtml(holName)}</span>` : '<span class="status-badge badge-off">-</span>';
                 updateRowOffTime(tr, 0);
             }
         });
@@ -2070,7 +2177,12 @@
 
         let remForAuto = Math.max(0, totalRem - pinnedPlannedMinsTotal);
         if (autoWorkRows.length === 0 || remForAuto === 0) {
-            autoWorkRows.forEach(tr => { tr.dataset.plannedMins = '0'; tr.querySelector('.status-col').innerHTML = '<span class="status-badge badge-off">-</span>'; updateRowOffTime(tr, 0); });
+            autoWorkRows.forEach(tr => {
+                tr.dataset.plannedMins = '0';
+                const holName = tr.dataset.holiday || '';
+                tr.querySelector('.status-col').innerHTML = holName ? `<span class="status-badge badge-hol">${escapeHtml(holName)}</span>` : '<span class="status-badge badge-off">-</span>';
+                updateRowOffTime(tr, 0);
+            });
             const ab = document.getElementById('weekendAlert');
             if (remForAuto > 0) { ab.style.display = 'flex'; document.getElementById('weekendDeficit').innerText = formatCompactMins(remForAuto); }
             else ab.style.display = 'none';
@@ -2110,7 +2222,6 @@
     window.switchViewMode('calendar');
     connectMonthRealtime(document.getElementById('yearMonth').value, false);
 
-    // 註冊 Service Worker (PWA)
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('SW 註冊失敗:', err));
