@@ -561,7 +561,7 @@
 
             <div class="settings-inline">
                 <label class="inline-field">預計總計
-                    <input type="number" id="targetHours" value="37" min="0" step="0.5" onchange="calculateOvertime(true)"> 時
+                    <input type="number" id="targetHours" value="20" min="0" step="0.5" onchange="calculateOvertime(true)"> 時
                 </label>
                 <label class="inline-field">上限
                     <input type="number" id="dailyLimitHours" value="1" min="0" max="24" onchange="calculateOvertime(true)"> 時
@@ -1574,7 +1574,7 @@
         const ym = document.getElementById('yearMonth').value; if (!ym) return false;
         const [year, month] = ym.split('-').map(Number), daysInMonth = new Date(year, month, 0).getDate();
         const savedData = JSON.parse(localStorage.getItem(getStorageKey()) || '{}');
-        document.getElementById('targetHours').value = savedData.targetHours !== undefined ? savedData.targetHours : 37;
+        document.getElementById('targetHours').value = savedData.targetHours !== undefined ? savedData.targetHours : 20;
         document.getElementById('dailyLimitHours').value = savedData.dailyLimitHours !== undefined ? savedData.dailyLimitHours : 1;
         document.getElementById('dailyLimitMins').value = savedData.dailyLimitMins !== undefined ? savedData.dailyLimitMins : 30;
 
