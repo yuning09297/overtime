@@ -6,7 +6,7 @@
     <title>加班系統</title>
     <!-- PWA & Favicon -->
     <link rel="manifest" href="./manifest.json">
-    <meta name="theme-color" content="#fde68a">
+    <meta name="theme-color" content="#ffd89b">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="加班系統">
@@ -19,59 +19,85 @@
         *, *::before, *::after { box-sizing: border-box; }
 
         :root {
-            --bg-cream: #fffaf0;
-            --bg-dot: #f5dfc0;
-            --ink: #4a3525;
-            --ink-muted: #8c6d53;
+            --bg-cream: #fffbf2;
+            --ink: #473222;
+            --ink-muted: #8a6950;
             --amber: #f59e0b;
-            --orange: #ea580c;
+            --orange: #f97316;
+            --orange-deep: #ea580c;
             --orange-soft: #ffedd5;
             --orange-border: #fdba74;
-            --butter: #fef3c7;
-            --card-border: #d9b99b;
+            --card-border: #e2be96;
 
-            --done-bg: #e7f7ee;
-            --done-border: #4aa877;
-            --done-text: #1c5e3c;
-            --done-check: #22995d;
+            --done-bg: #d9f9e8;
+            --done-border: #2fb373;
+            --done-text: #125c39;
+            --done-check: #10b981;
 
-            --plan-bg: #fff6e5;
-            --plan-border: #e89f43;
-            --plan-text: #9a4a0c;
+            --plan-bg: #fff4c7;
+            --plan-border: #f59e0b;
+            --plan-text: #92400e;
 
-            --leave-bg: #ffeff1;
-            --leave-border: #ec9aa5;
-            --leave-text: #9f293c;
-            --partial-bg: #f6ebe0;
-            --partial-border: #c29b76;
-            --partial-text: #5c3a21;
+            --leave-bg: #ffe4e8;
+            --leave-border: #fb7185;
+            --leave-text: #9f1239;
+            --partial-bg: #ffedd5;
+            --partial-border: #fb923c;
+            --partial-text: #9a3412;
 
-            --hol-bg: #fff0f5;
-            --hol-border: #f3a6bc;
-            --hol-text: #b82e5c;
+            --hol-bg: #ffe8f3;
+            --hol-border: #f472b6;
+            --hol-text: #be185d;
+
+            --sky-soft: #e0f2fe;
+            --sky-border: #7dd3fc;
         }
 
         body {
             font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: var(--bg-cream);
-            background-image: radial-gradient(var(--bg-dot) 1.25px, transparent 1.25px);
-            background-size: 20px 20px;
+            background-image:
+                radial-gradient(#ffd6c9 1.6px, transparent 1.6px),
+                radial-gradient(#cfeef8 1.5px, transparent 1.5px),
+                radial-gradient(#fde68a 1.4px, transparent 1.4px),
+                radial-gradient(#d1fae5 1.4px, transparent 1.4px);
+            background-size: 48px 48px, 60px 60px, 52px 52px, 68px 68px;
+            background-position: 0 0, 24px 20px, 12px 34px, 34px 8px;
             color: var(--ink);
             margin: 0;
             padding: 0;
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* 頂部手繪暖橘橫幅 */
+        /* 頂部繽紛手繪橫幅 */
         .app-header {
-            background: linear-gradient(120deg, #ffedd5 0%, #fde68a 52%, #fed7aa 100%);
-            border-bottom: 2.5px dashed #d99b52;
-            box-shadow: 0 3px 0 rgba(180, 110, 40, 0.08);
+            background: linear-gradient(115deg, #ffe4d6 0%, #fef08a 38%, #ffd6a5 72%, #ffd8e8 100%);
+            border-bottom: 3px dashed #e5985b;
+            box-shadow: 0 4px 0 rgba(234, 88, 12, 0.1);
+            position: relative;
+            overflow: hidden;
         }
+        .header-doodle-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .hdr-doodle {
+            position: absolute;
+            opacity: 0.78;
+        }
+        .hdr-doodle.d1 { top: 4px; left: 42%; transform: rotate(-10deg); }
+        .hdr-doodle.d2 { bottom: 2px; left: 58%; transform: rotate(8deg); }
+        .hdr-doodle.d3 { top: 6px; right: 24%; transform: rotate(-6deg); }
+        .hdr-doodle.d4 { bottom: 4px; left: 26%; transform: rotate(12deg); }
+
         .app-header-inner {
+            position: relative;
+            z-index: 1;
             max-width: 1480px;
             margin: 0 auto;
-            padding: 12px 16px;
+            padding: 13px 16px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
@@ -80,57 +106,68 @@
         }
         .brand-group { display: flex; align-items: center; gap: 11px; }
         .brand-badge {
-            width: 42px; height: 42px;
-            background: #fffdf7;
+            width: 46px; height: 46px;
+            background: linear-gradient(145deg, #fffdf7 0%, #fef3c7 100%);
             border: 2.5px solid var(--ink);
-            border-radius: 14px 18px 13px 17px;
+            border-radius: 16px 20px 15px 19px;
             display: flex; align-items: center; justify-content: center;
-            box-shadow: 2px 3px 0 rgba(74, 53, 37, 0.16);
-            transform: rotate(-3deg);
+            box-shadow: 2.5px 3.5px 0 rgba(71, 50, 34, 0.18);
+            transform: rotate(-4deg);
             flex-shrink: 0;
         }
-        .brand-title { font-size: 1.25rem; font-weight: 900; margin: 0; color: var(--ink); letter-spacing: 1px; }
+        .brand-title-row { display: flex; align-items: center; gap: 6px; }
+        .brand-title { font-size: 1.28rem; font-weight: 900; margin: 0; color: var(--ink); letter-spacing: 1px; }
         .sync-line { display: flex; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 700; color: var(--ink-muted); margin-top: 2px; }
-        .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #22995d; display: inline-block; flex-shrink: 0; }
+        .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block; flex-shrink: 0; box-shadow: 0 0 0 2px rgba(16,185,129,0.2); }
         .sync-dot.syncing { background: #f59e0b; animation: pulse 1s infinite; }
-        .sync-dot.error { background: #dc2626; }
+        .sync-dot.error { background: #ef4444; }
         @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
         .header-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
         .btn-hdr {
-            background: #fffdf7; color: var(--ink);
-            border: 2px solid var(--ink); border-radius: 12px 10px 13px 11px;
+            background: #fffdf9; color: var(--ink);
+            border: 2px solid var(--ink); border-radius: 13px 11px 14px 12px;
             padding: 6px 12px; font-size: 0.82rem; font-weight: 800;
             cursor: pointer; font-family: inherit;
-            box-shadow: 2px 2px 0 rgba(74, 53, 37, 0.14);
+            box-shadow: 2px 2.5px 0 rgba(71, 50, 34, 0.16);
             transition: transform 0.1s, box-shadow 0.1s; white-space: nowrap;
             display: inline-flex; align-items: center; gap: 4px;
         }
-        .btn-hdr:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 rgba(74, 53, 37, 0.18); }
-        .btn-hdr:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(74, 53, 37, 0.14); }
+        .btn-hdr:nth-child(2) { background: #fef9c3; }
+        .btn-hdr:nth-child(3) { background: #e0f2fe; }
+        .btn-hdr:nth-child(4) { background: #ffe4ec; }
+        .btn-hdr:hover { transform: translate(-1px, -1px); box-shadow: 3px 3.5px 0 rgba(71, 50, 34, 0.2); }
+        .btn-hdr:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(71, 50, 34, 0.14); }
         .btn-hdr-icon { padding: 6px 9px; font-size: 0.96rem; }
 
         .print-header { display: none; }
 
-        .main-wrap { max-width: 1480px; margin: 0 auto; padding: 14px 16px 40px; }
-        body.mobile-ui .main-wrap { padding: 10px 8px 32px; }
+        .main-wrap { max-width: 1480px; margin: 0 auto; padding: 16px 16px 40px; }
+        body.mobile-ui .main-wrap { padding: 12px 8px 32px; }
 
         .panel-card {
-            background: #fffdf7; border: 2px solid var(--card-border);
-            border-radius: 20px 16px 22px 18px;
-            box-shadow: 3px 4px 0 rgba(180, 120, 60, 0.12);
-            padding: 14px 16px; margin-bottom: 12px; position: relative;
+            background: #fffdf9; border: 2px solid var(--card-border);
+            border-radius: 22px 17px 24px 19px;
+            box-shadow: 3px 4px 0 rgba(217, 155, 82, 0.18);
+            padding: 15px 16px; margin-bottom: 13px; position: relative;
         }
         .panel-card::before {
             content: ""; position: absolute; top: -10px; left: 26px;
-            width: 72px; height: 18px; background: rgba(253, 186, 116, 0.58);
-            border-left: 1px dashed rgba(154, 52, 18, 0.25);
-            border-right: 1px dashed rgba(154, 52, 18, 0.25);
-            transform: rotate(-2deg); border-radius: 2px;
+            width: 78px; height: 18px; background: rgba(251, 146, 60, 0.45);
+            border-left: 1.5px dashed rgba(154, 52, 18, 0.25);
+            border-right: 1.5px dashed rgba(154, 52, 18, 0.25);
+            transform: rotate(-2.5deg); border-radius: 2px;
+        }
+        .panel-card::after {
+            content: ""; position: absolute; top: -9px; right: 28px;
+            width: 62px; height: 17px; background: rgba(56, 189, 248, 0.35);
+            border-left: 1.5px dashed rgba(3, 105, 161, 0.22);
+            border-right: 1.5px dashed rgba(3, 105, 161, 0.22);
+            transform: rotate(2deg); border-radius: 2px;
         }
         .controls-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
         .month-nav { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-        .nav-pill { display: inline-flex; align-items: center; background: var(--orange-soft); border: 1.5px solid var(--orange-border); border-radius: 12px; padding: 2px; }
+        .nav-pill { display: inline-flex; align-items: center; background: linear-gradient(120deg, #ffedd5, #fef3c7); border: 1.5px solid var(--orange-border); border-radius: 12px; padding: 2px; }
         .nav-btn { background: transparent; border: none; color: var(--ink); font-size: 0.86rem; font-weight: 900; padding: 5px 10px; border-radius: 9px; cursor: pointer; font-family: inherit; }
         .nav-btn:hover { background: #fffdf7; }
         .month-input { padding: 5px 9px; border: 1.5px solid var(--orange-border); border-radius: 12px; font-size: 0.9rem; font-weight: 800; color: var(--ink); background: #fffaf0; outline: none; font-family: inherit; }
@@ -141,18 +178,20 @@
         .inline-field input[type="number"] { width: 52px; padding: 4px 5px; border: 1.5px solid var(--orange-border); border-radius: 10px; font-size: 0.88rem; font-weight: 800; text-align: center; color: var(--ink); background: #fffaf0; outline: none; font-family: inherit; }
         .inline-field input[type="number"]:focus { border-color: var(--orange); background: #fff; }
 
-        .view-toggle { display: inline-flex; background: var(--orange-soft); border: 1.5px solid var(--orange-border); border-radius: 12px; padding: 3px; gap: 2px; }
+        .view-toggle { display: inline-flex; background: linear-gradient(120deg, #ffedd5, #ffe4ec); border: 1.5px solid var(--orange-border); border-radius: 12px; padding: 3px; gap: 2px; }
         .btn-view { border: none; background: transparent; color: var(--ink-muted); padding: 5px 11px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; cursor: pointer; font-family: inherit; }
-        .btn-view.active { background: #fffdf7; color: var(--orange); box-shadow: 0 1px 2px rgba(74,53,37,0.12); }
+        .btn-view.active { background: #fffdf7; color: var(--orange-deep); box-shadow: 0 1px 2px rgba(71,50,34,0.14); }
 
         .stats-bar { margin-top: 12px; padding-top: 12px; border-top: 2px dashed #f3d5b5; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-        .kpi-card { background: #fff9ed; border: 1.5px solid #e6c69c; border-radius: 14px 12px 15px 13px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-        .kpi-card.kpi-done { background: var(--done-bg); border-color: #7cc49b; }
-        .kpi-card.kpi-rem { background: #fff3e0; border-color: #f4b876; }
-        .kpi-label { font-size: 0.82rem; font-weight: 800; color: var(--ink-muted); }
+        .kpi-card { border: 2px solid #e6c69c; border-radius: 16px 13px 17px 14px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-shadow: 2px 2px 0 rgba(71,50,34,0.08); }
+        .kpi-card.kpi-done { background: linear-gradient(135deg, #d9f9e8 0%, #bbf7d0 100%); border-color: #34d399; }
+        .kpi-card.kpi-rem { background: linear-gradient(135deg, #fff3c4 0%, #fed7aa 100%); border-color: #fb923c; }
+        .kpi-label { font-size: 0.83rem; font-weight: 900; color: var(--ink); display: inline-flex; align-items: center; gap: 5px; }
         .kpi-card.kpi-done .kpi-label { color: var(--done-text); }
-        .kpi-val { font-size: 1.18rem; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .kpi-card.kpi-rem .kpi-label { color: #9a3412; }
+        .kpi-val { font-size: 1.2rem; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
         .kpi-card.kpi-done .kpi-val { color: var(--done-text); }
+        .kpi-card.kpi-rem .kpi-val { color: #9a3412; }
 
         .legend-row { margin-top: 9px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.74rem; color: var(--ink-muted); font-weight: 700; }
         .legend-items { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
@@ -163,15 +202,15 @@
         .lg-leave { background: var(--leave-bg); border-color: var(--leave-border); color: var(--leave-text); }
         .lg-partial { background: var(--partial-bg); border-color: var(--partial-border); color: var(--partial-text); }
 
-        .weekend-alert { background: #fff1e6; border: 2px dashed #ea580c; padding: 9px 14px; border-radius: 14px; margin-bottom: 12px; color: #9a3412; font-weight: 800; font-size: 0.84rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+        .weekend-alert { background: linear-gradient(120deg, #fff1e6, #ffe4ec); border: 2px dashed #f97316; padding: 9px 14px; border-radius: 14px; margin-bottom: 12px; color: #9a3412; font-weight: 800; font-size: 0.84rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
 
         /* 電腦版縮放控制列 */
         .zoom-toolbar {
             display: none;
-            background: #fffdf7; border: 2px solid var(--card-border);
+            background: #fffdf9; border: 2px solid var(--card-border);
             border-radius: 16px; padding: 9px 14px; margin-bottom: 12px;
             align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-            box-shadow: 2px 3px 0 rgba(180, 120, 60, 0.1);
+            box-shadow: 2px 3px 0 rgba(217, 155, 82, 0.14);
         }
         body.desktop-zoom-on .zoom-toolbar { display: flex; }
         .zoom-label { font-size: 0.86rem; font-weight: 900; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
@@ -179,7 +218,7 @@
         .zoom-btn-circle {
             width: 34px; height: 34px; border-radius: 50%;
             background: #fffaf0; border: 1.5px solid var(--orange-border);
-            color: var(--orange); font-size: 1.15rem; font-weight: 900;
+            color: var(--orange-deep); font-size: 1.15rem; font-weight: 900;
             cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
             line-height: 1; font-family: inherit;
         }
@@ -191,29 +230,30 @@
             color: var(--ink); font-size: 0.82rem; font-weight: 800;
             cursor: pointer; font-family: inherit;
         }
-        .zoom-btn-pill.active, .zoom-btn-pill:hover { background: var(--orange-soft); border-color: var(--orange); color: var(--orange); }
+        .zoom-btn-pill.active, .zoom-btn-pill:hover { background: var(--orange-soft); border-color: var(--orange); color: var(--orange-deep); }
 
         /* 電腦版月曆卡片區 */
         .cal-scroll {
             width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
-            background: #fffdf7; border: 2px solid var(--card-border);
-            border-radius: 20px 18px 22px 16px;
-            box-shadow: 3px 4px 0 rgba(180, 120, 60, 0.12);
+            background: #fffdf9; border: 2px solid var(--card-border);
+            border-radius: 22px 18px 24px 17px;
+            box-shadow: 3px 4px 0 rgba(217, 155, 82, 0.16);
             padding: 10px;
         }
         .cal-zoom-inner { width: 100%; transform-origin: top left; }
         .cal-table { width: 100%; min-width: 820px; table-layout: fixed; border-collapse: separate; border-spacing: 6px; }
-        .cal-table th { background: #fde68a; color: var(--ink); padding: 8px 4px; font-size: 0.88rem; font-weight: 900; text-align: center; border-radius: 11px 9px 12px 10px; border: 1.5px solid #e5b85c; }
-        .cal-table th.wk-sat, .cal-table th.wk-sun { background: #fed7aa; border-color: #e8a468; color: #9a3412; }
+        .cal-table th { background: linear-gradient(180deg, #fef08a 0%, #fde68a 100%); color: var(--ink); padding: 8px 4px; font-size: 0.88rem; font-weight: 900; text-align: center; border-radius: 11px 9px 12px 10px; border: 1.5px solid #eab308; }
+        .cal-table th.wk-sat { background: linear-gradient(180deg, #fed7aa 0%, #fdba74 100%); border-color: #f97316; color: #9a3412; }
+        .cal-table th.wk-sun { background: linear-gradient(180deg, #fecdd3 0%, #fda4af 100%); border-color: #f43f5e; color: #9f1239; }
 
-        .cal-cell { vertical-align: top; padding: 6px; border-radius: 13px; background: #fffcf5; border: 1.5px solid transparent; cursor: pointer; transition: background 0.12s, border-color 0.12s; }
-        .cal-cell:hover { background: #fff4df; border-color: #f3c485; }
+        .cal-cell { vertical-align: top; padding: 6px; border-radius: 14px; background: #fffcf5; border: 1.5px solid transparent; cursor: pointer; transition: background 0.12s, border-color 0.12s; }
+        .cal-cell:hover { background: #fff3db; border-color: #f59e0b; }
         .cal-cell.other-month { background: transparent; cursor: default; pointer-events: none; }
-        .cal-cell.weekend-cell { background: #fdf5e8; }
-        .cal-cell.weekend-cell:hover { background: #fcead2; }
-        .cal-cell.holiday-cell { background: var(--hol-bg); border-color: #f7c7d6; }
-        .cal-cell.holiday-cell:hover { background: #ffe4ee; border-color: var(--hol-border); }
-        .cal-cell.today-cell { background: #fff7e6; border: 2px solid var(--orange); box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.15); }
+        .cal-cell.weekend-cell { background: #fff6ea; }
+        .cal-cell.weekend-cell:hover { background: #ffebd2; }
+        .cal-cell.holiday-cell { background: var(--hol-bg); border-color: #f9a8d4; }
+        .cal-cell.holiday-cell:hover { background: #ffdced; border-color: var(--hol-border); }
+        .cal-cell.today-cell { background: #fff8e1; border: 2px solid var(--orange-deep); box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.18); }
 
         .cal-cell-inner { min-height: 98px; display: flex; flex-direction: column; gap: 5px; }
         .cal-cell-head { display: flex; align-items: center; justify-content: space-between; min-height: 22px; gap: 4px; }
@@ -223,12 +263,12 @@
         .cal-cell.weekend-cell .cal-day-num { color: #c25b1a; }
         .cal-cell.weekend-cell.is-blank .cal-day-num { color: #d6a481; }
         .cal-cell.holiday-cell .cal-day-num { color: var(--hol-text) !important; font-weight: 900; }
-        .cal-cell.today-cell .cal-day-num { background: var(--orange); color: #fffdf7 !important; }
+        .cal-cell.today-cell .cal-day-num { background: var(--orange-deep); color: #fffdf7 !important; }
 
         .hol-tag-pill {
             display: inline-block;
-            background: #ffd6e4; color: var(--hol-text);
-            border: 1px solid #f29ab6;
+            background: #fbcfe8; color: var(--hol-text);
+            border: 1px solid #f472b6;
             border-radius: 6px; padding: 1px 5px;
             font-size: 0.67rem; font-weight: 800;
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -236,24 +276,24 @@
         }
         .list-hol-tag {
             display: inline-block; margin-left: 4px;
-            background: #ffd6e4; color: var(--hol-text);
+            background: #fbcfe8; color: var(--hol-text);
             border-radius: 5px; padding: 1px 5px;
             font-size: 0.68rem; font-weight: 800;
         }
 
-        .done-check-pill { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--done-check); color: #fff; font-size: 0.72rem; font-weight: 900; box-shadow: 0 1px 0 rgba(20, 83, 45, 0.25); flex-shrink: 0; }
+        .done-check-pill { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--done-check); color: #fff; font-size: 0.72rem; font-weight: 900; box-shadow: 0 1px 0 rgba(16, 185, 129, 0.35); flex-shrink: 0; }
         .pin-dot { font-size: 0.68rem; color: #b45309; font-weight: 900; flex-shrink: 0; }
 
         .ot-card { border-radius: 12px 10px 13px 11px; padding: 7px 8px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
-        .ot-card.card-done { background: var(--done-bg); border: 1.5px solid var(--done-border); color: var(--done-text); box-shadow: 1.5px 2px 0 rgba(34, 153, 93, 0.16); }
-        .ot-card.card-plan { background: var(--plan-bg); border: 1.5px dashed var(--plan-border); color: var(--plan-text); }
-        .ot-card.card-leave { background: var(--leave-bg); border: 1.5px solid var(--leave-border); color: var(--leave-text); box-shadow: 1.5px 2px 0 rgba(225, 29, 72, 0.1); }
-        .ot-card.card-partial { background: var(--partial-bg); border: 1.5px solid var(--partial-border); color: var(--partial-text); box-shadow: 1.5px 2px 0 rgba(120, 53, 15, 0.1); }
+        .ot-card.card-done { background: linear-gradient(145deg, #e7fbf0 0%, #c6f6dc 100%); border: 1.5px solid var(--done-border); color: var(--done-text); box-shadow: 1.5px 2px 0 rgba(16, 185, 129, 0.2); }
+        .ot-card.card-plan { background: linear-gradient(145deg, #fff9db 0%, #ffec99 100%); border: 1.5px dashed var(--plan-border); color: var(--plan-text); }
+        .ot-card.card-leave { background: linear-gradient(145deg, #fff0f2 0%, #ffd6de 100%); border: 1.5px solid var(--leave-border); color: var(--leave-text); box-shadow: 1.5px 2px 0 rgba(244, 63, 94, 0.14); }
+        .ot-card.card-partial { background: linear-gradient(145deg, #fff4e6 0%, #ffd8a8 100%); border: 1.5px solid var(--partial-border); color: var(--partial-text); box-shadow: 1.5px 2px 0 rgba(249, 115, 22, 0.14); }
 
-        .ot-card-time { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem; font-weight: 700; opacity: 0.85; white-space: nowrap; }
+        .ot-card-time { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem; font-weight: 700; opacity: 0.88; white-space: nowrap; }
         .ot-card-main { font-size: 0.96rem; font-weight: 900; line-height: 1.2; white-space: nowrap; display: flex; align-items: baseline; gap: 4px; }
         .ot-plan-tag { font-size: 0.7rem; font-weight: 700; opacity: 0.85; }
-        .ot-card-note { margin-top: 2px; background: rgba(255,255,255,0.78); border-radius: 6px; padding: 2px 5px; font-size: 0.71rem; font-weight: 700; color: var(--ink); line-height: 1.25; word-break: break-word; }
+        .ot-card-note { margin-top: 2px; background: rgba(255,255,255,0.84); border-radius: 6px; padding: 2px 5px; font-size: 0.71rem; font-weight: 700; color: var(--ink); line-height: 1.25; word-break: break-word; }
 
         /* 手機版專屬：上方迷你月曆 + 下方當日明細 */
         .mobile-cal-wrap { display: none; }
@@ -261,20 +301,21 @@
         body.mobile-ui.cal-mode-on .mobile-cal-wrap { display: block; }
 
         .mini-cal-card {
-            background: #fffdf7; border: 2px solid var(--card-border);
-            border-radius: 18px; padding: 8px 6px 10px;
-            box-shadow: 2px 3px 0 rgba(180, 120, 60, 0.12);
+            background: #fffdf9; border: 2px solid var(--card-border);
+            border-radius: 20px; padding: 8px 6px 10px;
+            box-shadow: 2px 3px 0 rgba(217, 155, 82, 0.16);
             margin-bottom: 12px;
         }
         .mini-cal-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 3px; }
         .mini-cal-table th { background: #fde68a; color: var(--ink); font-size: 0.78rem; font-weight: 900; padding: 5px 0; border-radius: 8px; text-align: center; }
-        .mini-cal-table th.wk-sat, .mini-cal-table th.wk-sun { background: #fed7aa; color: #9a3412; }
+        .mini-cal-table th.wk-sat { background: #fdba74; color: #9a3412; }
+        .mini-cal-table th.wk-sun { background: #fda4af; color: #9f1239; }
         .mini-cell { vertical-align: top; text-align: center; padding: 4px 1px 5px; height: 56px; border-radius: 9px; background: #fffcf5; border: 1.5px solid #f2e1cb; cursor: pointer; }
         .mini-cell.other-month { background: transparent; border-color: transparent; cursor: default; pointer-events: none; }
-        .mini-cell.weekend-cell { background: #fdf5e8; }
-        .mini-cell.holiday-cell { background: var(--hol-bg); border-color: #f4bed0; }
-        .mini-cell.today-cell .mini-day-num { background: var(--orange); color: #fff !important; }
-        .mini-cell.selected-cell { border: 2px solid var(--orange); background: #fff3dc; box-shadow: 0 0 0 1px rgba(234, 88, 12, 0.2); }
+        .mini-cell.weekend-cell { background: #fff6ea; }
+        .mini-cell.holiday-cell { background: var(--hol-bg); border-color: #f9a8d4; }
+        .mini-cell.today-cell .mini-day-num { background: var(--orange-deep); color: #fff !important; }
+        .mini-cell.selected-cell { border: 2px solid var(--orange-deep); background: #fff2cc; box-shadow: 0 0 0 1px rgba(234, 88, 12, 0.2); }
         .mini-day-num { display: inline-flex; align-items: center; justify-content: center; width: 21px; height: 21px; border-radius: 50%; font-size: 0.76rem; font-weight: 900; color: var(--ink); margin-bottom: 2px; }
         .mini-cell.weekend-cell .mini-day-num { color: #c25b1a; }
         .mini-cell.holiday-cell .mini-day-num { color: var(--hol-text); font-weight: 900; }
@@ -282,38 +323,38 @@
         .mini-hol-name { display: block; font-size: 0.56rem; font-weight: 800; color: var(--hol-text); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0 1px 1px; }
         .mini-badge { display: block; margin: 0 1px; padding: 1px 2px; border-radius: 5px; font-size: 0.62rem; font-weight: 900; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
         .mini-badge.b-done { background: var(--done-check); color: #fff; }
-        .mini-badge.b-plan { background: #fde68a; color: #9a4a0c; border: 1px dashed #e89f43; }
-        .mini-badge.b-leave { background: #f43f5e; color: #fff; }
-        .mini-badge.b-partial { background: #b08968; color: #fff; }
-        .mini-dot-note { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--orange); margin-top: 1px; }
+        .mini-badge.b-plan { background: #fde68a; color: #92400e; border: 1px dashed #f59e0b; }
+        .mini-badge.b-leave { background: #fb7185; color: #fff; }
+        .mini-badge.b-partial { background: #fb923c; color: #fff; }
+        .mini-dot-note { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--orange-deep); margin-top: 1px; }
 
         /* 手機下方單日明細卡片 */
-        .mobile-detail-card { background: #fffdf7; border: 2px solid var(--card-border); border-radius: 18px; padding: 14px 15px; box-shadow: 2px 3px 0 rgba(180, 120, 60, 0.12); }
+        .mobile-detail-card { background: #fffdf9; border: 2px solid var(--card-border); border-radius: 20px; padding: 14px 15px; box-shadow: 2px 3px 0 rgba(217, 155, 82, 0.16); }
         .md-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
         .md-date-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .md-date { font-size: 1.05rem; font-weight: 900; color: var(--ink); }
-        .md-hol-pill { font-size: 0.72rem; font-weight: 800; background: #ffd6e4; color: var(--hol-text); border: 1px solid #f29ab6; border-radius: 999px; padding: 2px 8px; }
-        .md-edit-btn { background: #ea580c; color: #fffdf7; border: 2px solid #9a3412; border-radius: 999px; padding: 5px 14px; font-size: 0.8rem; font-weight: 800; cursor: pointer; font-family: inherit; box-shadow: 1.5px 2px 0 rgba(154,52,18,0.2); flex-shrink: 0; }
+        .md-hol-pill { font-size: 0.72rem; font-weight: 800; background: #fbcfe8; color: var(--hol-text); border: 1px solid #f472b6; border-radius: 999px; padding: 2px 8px; }
+        .md-edit-btn { background: linear-gradient(120deg, #fb923c, #ea580c); color: #fffdf7; border: 2px solid #9a3412; border-radius: 999px; padding: 5px 14px; font-size: 0.8rem; font-weight: 800; cursor: pointer; font-family: inherit; box-shadow: 1.5px 2px 0 rgba(154,52,18,0.2); flex-shrink: 0; }
         .md-body-card { border-radius: 14px; padding: 13px 14px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
-        .md-body-card.d-done { background: var(--done-bg); border: 1.5px solid var(--done-border); color: var(--done-text); }
-        .md-body-card.d-plan { background: var(--plan-bg); border: 1.5px dashed var(--plan-border); color: var(--plan-text); }
-        .md-body-card.d-leave { background: var(--leave-bg); border: 1.5px solid var(--leave-border); color: var(--leave-text); }
-        .md-body-card.d-partial { background: var(--partial-bg); border: 1.5px solid var(--partial-border); color: var(--partial-text); }
-        .md-body-card.d-hol { background: var(--hol-bg); border: 1.5px dashed var(--hol-border); color: var(--hol-text); align-items: center; padding: 16px 12px; }
-        .md-body-card.d-blank { background: #fffaf0; border: 1.5px dashed var(--card-border); color: var(--ink-muted); align-items: center; padding: 18px 12px; }
+        .md-body-card.d-done { background: linear-gradient(145deg, #e7fbf0, #c6f6dc); border: 1.5px solid var(--done-border); color: var(--done-text); }
+        .md-body-card.d-plan { background: linear-gradient(145deg, #fff9db, #ffec99); border: 1.5px dashed var(--plan-border); color: var(--plan-text); }
+        .md-body-card.d-leave { background: linear-gradient(145deg, #fff0f2, #ffd6de); border: 1.5px solid var(--leave-border); color: var(--leave-text); }
+        .md-body-card.d-partial { background: linear-gradient(145deg, #fff4e6, #ffd8a8); border: 1.5px solid var(--partial-border); color: var(--partial-text); }
+        .md-body-card.d-hol { background: var(--hol-bg); border: 1.5px dashed var(--hol-border); color: var(--hol-text); align-items: center; padding: 14px 12px; text-align: center; }
+        .md-body-card.d-blank { background: #fffaf0; border: 1.5px dashed var(--card-border); color: var(--ink-muted); align-items: center; padding: 14px 12px; text-align: center; }
         .md-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         .md-time { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86rem; font-weight: 800; opacity: 0.9; }
-        .md-pill { font-size: 0.72rem; font-weight: 900; padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,0.85); }
+        .md-pill { font-size: 0.72rem; font-weight: 900; padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,0.88); }
         .md-main { font-size: 1.32rem; font-weight: 900; line-height: 1.25; }
-        .md-note { background: rgba(255,255,255,0.82); border-radius: 8px; padding: 6px 9px; font-size: 0.84rem; font-weight: 700; color: var(--ink); margin-top: 2px; word-break: break-word; }
+        .md-note { background: rgba(255,255,255,0.86); border-radius: 8px; padding: 6px 9px; font-size: 0.84rem; font-weight: 700; color: var(--ink); margin-top: 2px; word-break: break-word; }
 
         /* 條列清單視圖 */
-        .table-scroll-wrapper { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; background: #fffdf7; border: 2px solid var(--card-border); border-radius: 18px; box-shadow: 3px 4px 0 rgba(180, 120, 60, 0.12); }
+        .table-scroll-wrapper { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; background: #fffdf9; border: 2px solid var(--card-border); border-radius: 18px; box-shadow: 3px 4px 0 rgba(217, 155, 82, 0.16); }
         .list-table { width: 100%; border-collapse: collapse; }
         .list-table th, .list-table td { padding: 9px 6px; text-align: center; border-bottom: 1px dashed #edd6bc; font-size: 0.84rem; white-space: nowrap; }
-        .list-table th { background: #fde68a; color: var(--ink); font-weight: 900; padding: 10px 6px; }
+        .list-table th { background: linear-gradient(180deg, #fef08a, #fde68a); color: var(--ink); font-weight: 900; padding: 10px 6px; }
         .list-table th.col-note, .list-table td.col-note { width: 100%; text-align: left; }
-        .weekend-row { background: #fdf5e8; }
+        .weekend-row { background: #fff6ea; }
         .holiday-row { background: var(--hol-bg); color: var(--hol-text); }
         .leave-row { background: var(--leave-bg); color: var(--leave-text); }
         .partial-leave-row { background: var(--partial-bg); color: var(--partial-text); }
@@ -333,31 +374,31 @@
         .status-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
         .badge-done { background: var(--done-bg); color: var(--done-text); border: 1px solid var(--done-border); }
         .badge-plan, .badge-max { background: var(--plan-bg); color: var(--plan-text); border: 1px dashed var(--plan-border); }
-        .badge-hol { background: #ffd6e4; color: var(--hol-text); border: 1px solid var(--hol-border); }
+        .badge-hol { background: #fbcfe8; color: var(--hol-text); border: 1px solid var(--hol-border); }
         .badge-off { background: transparent; color: #b89f87; }
         .badge-leave { background: var(--leave-bg); color: var(--leave-text); border: 1px solid var(--leave-border); }
         .badge-partial-leave { background: var(--partial-bg); color: var(--partial-text); border: 1px solid var(--partial-border); }
         .btn-delete { background: none; border: none; cursor: pointer; font-size: 1rem; opacity: 0.65; }
         .btn-delete:hover { opacity: 1; }
 
-        /* 底部手繪橫線記事板 */
-        .memo-section { margin-top: 18px; background: #fffdf0; border: 2px solid #e0be78; border-radius: 18px 22px 16px 20px; padding: 16px 18px; box-shadow: 3px 4px 0 rgba(180, 120, 40, 0.14); position: relative; }
-        .memo-section::before { content: ""; position: absolute; top: -11px; left: 50%; transform: translateX(-50%) rotate(1.5deg); width: 88px; height: 20px; background: rgba(251, 146, 60, 0.48); border-left: 1px dashed rgba(154, 52, 18, 0.25); border-right: 1px dashed rgba(154, 52, 18, 0.25); border-radius: 2px; }
+        /* 底部繽紛手繪橫線記事板 */
+        .memo-section { margin-top: 18px; background: linear-gradient(180deg, #fffdf0 0%, #fff8dc 100%); border: 2px solid #eab308; border-radius: 20px 24px 18px 22px; padding: 16px 18px; box-shadow: 3px 4px 0 rgba(234, 179, 8, 0.2); position: relative; }
+        .memo-section::before { content: ""; position: absolute; top: -11px; left: 50%; transform: translateX(-50%) rotate(1.5deg); width: 92px; height: 20px; background: rgba(244, 114, 182, 0.42); border-left: 1.5px dashed rgba(157, 23, 77, 0.25); border-right: 1.5px dashed rgba(157, 23, 77, 0.25); border-radius: 2px; }
         .memo-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-        .memo-title { font-size: 0.98rem; font-weight: 900; color: var(--ink); display: flex; align-items: center; gap: 6px; margin: 0; }
+        .memo-title { font-size: 1rem; font-weight: 900; color: var(--ink); display: flex; align-items: center; gap: 6px; margin: 0; }
         .memo-hint { font-size: 0.76rem; color: var(--ink-muted); font-weight: 700; }
-        .btn-add-memo { background: #ea580c; color: #fffdf7; border: 2px solid #9a3412; padding: 5px 12px; border-radius: 10px 12px 9px 11px; font-size: 0.8rem; font-weight: 800; cursor: pointer; font-family: inherit; box-shadow: 2px 2px 0 rgba(154, 52, 18, 0.18); }
+        .btn-add-memo { background: linear-gradient(120deg, #fb923c, #ea580c); color: #fffdf7; border: 2px solid #9a3412; padding: 5px 12px; border-radius: 10px 12px 9px 11px; font-size: 0.8rem; font-weight: 800; cursor: pointer; font-family: inherit; box-shadow: 2px 2px 0 rgba(154, 52, 18, 0.18); }
         .memo-list { display: flex; flex-direction: column; gap: 6px; }
-        .memo-item { display: flex; align-items: center; gap: 8px; border-bottom: 1.5px dashed #e2c592; padding: 6px 4px; }
-        .memo-item:focus-within { border-bottom-color: var(--orange); }
-        .memo-bullet { color: #ea580c; font-weight: 900; }
+        .memo-item { display: flex; align-items: center; gap: 8px; border-bottom: 1.5px dashed #e6c67c; padding: 6px 4px; }
+        .memo-item:focus-within { border-bottom-color: var(--orange-deep); }
+        .memo-bullet { color: #f97316; font-weight: 900; }
         .memo-item-input { flex: 1; border: none; outline: none; background: transparent; font-size: 0.92rem; color: var(--ink); font-weight: 500; font-family: inherit; }
 
         /* 通用彈窗外框 */
-        .modal-backdrop { position: fixed; inset: 0; background: rgba(74,53,37,0.42); backdrop-filter: blur(2px); z-index: 9000; display: none; align-items: center; justify-content: center; padding: 14px; }
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(71,50,34,0.42); backdrop-filter: blur(2px); z-index: 9000; display: none; align-items: center; justify-content: center; padding: 14px; }
         .modal-backdrop.open { display: flex; }
-        .modal-box { background: #fffdf7; border: 2.5px solid var(--ink); border-radius: 22px 18px 24px 20px; width: 100%; max-width: 440px; overflow: hidden; box-shadow: 5px 6px 0 rgba(74,53,37,0.22); max-height: 92vh; display: flex; flex-direction: column; }
-        .modal-header { background: linear-gradient(120deg, #fde68a, #fed7aa); border-bottom: 2px dashed #d99b52; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; }
+        .modal-box { background: #fffdf9; border: 2.5px solid var(--ink); border-radius: 24px 19px 26px 21px; width: 100%; max-width: 440px; overflow: hidden; box-shadow: 5px 6px 0 rgba(71,50,34,0.22); max-height: 92vh; display: flex; flex-direction: column; }
+        .modal-header { background: linear-gradient(115deg, #fef08a 0%, #fed7aa 55%, #ffd8e8 100%); border-bottom: 2px dashed #e5985b; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; }
         .modal-title { font-size: 1.08rem; font-weight: 900; margin: 0; color: var(--ink); }
         .modal-close { background: #fffdf7; border: 1.5px solid var(--ink); color: var(--ink); width: 28px; height: 28px; border-radius: 50%; font-size: 1rem; font-weight: 900; cursor: pointer; line-height: 1; }
         .modal-body { padding: 16px 18px; overflow-y: auto; }
@@ -365,10 +406,10 @@
         .modal-field-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
         .modal-field-label { display: block; font-size: 0.82rem; font-weight: 800; color: var(--ink-muted); margin-bottom: 5px; }
         .modal-field-head .modal-field-label { margin-bottom: 0; }
-        .modal-type-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--orange-soft); padding: 4px; border-radius: 12px; border: 1.5px solid var(--orange-border); }
+        .modal-type-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: linear-gradient(120deg, #ffedd5, #fef3c7); padding: 4px; border-radius: 12px; border: 1.5px solid var(--orange-border); }
         .modal-type-pills.is-holiday { grid-template-columns: repeat(2, 1fr); }
         .modal-type-btn { padding: 7px 6px; border: none; background: transparent; color: var(--ink-muted); border-radius: 8px; font-weight: 800; font-size: 0.84rem; cursor: pointer; font-family: inherit; }
-        .modal-type-btn.active { background: #fffdf7; color: var(--orange); box-shadow: 0 1px 2px rgba(74,53,37,0.12); }
+        .modal-type-btn.active { background: #fffdf7; color: var(--orange-deep); box-shadow: 0 1px 2px rgba(71,50,34,0.14); }
         .modal-field select, .modal-field input[type="text"] { width: 100%; padding: 8px 10px; border: 1.5px solid var(--card-border); border-radius: 10px; font-size: 0.92rem; font-weight: 700; color: var(--ink); background: #fff; outline: none; font-family: inherit; }
         .modal-field select:focus, .modal-field input[type="text"]:focus { border-color: var(--orange); }
 
@@ -409,30 +450,30 @@
         /* 事前規劃 / 實際打卡 二選一切換 */
         .mode-switch-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f7ead8; padding: 4px; border-radius: 12px; border: 1.5px solid #e2c5a4; margin-bottom: 12px; }
         .mode-tab-btn { padding: 8px 6px; border: none; background: transparent; color: var(--ink-muted); border-radius: 9px; font-size: 0.86rem; font-weight: 900; cursor: pointer; font-family: inherit; transition: all 0.12s; }
-        .mode-tab-btn.active-plan { background: var(--plan-bg); color: var(--plan-text); box-shadow: 0 1px 3px rgba(74,53,37,0.12); border: 1.5px dashed var(--plan-border); }
-        .mode-tab-btn.active-punch { background: var(--done-bg); color: var(--done-text); box-shadow: 0 1px 3px rgba(22,101,52,0.12); border: 1.5px solid var(--done-border); }
+        .mode-tab-btn.active-plan { background: linear-gradient(120deg, #fff9db, #ffec99); color: var(--plan-text); box-shadow: 0 1px 3px rgba(71,50,34,0.12); border: 1.5px dashed var(--plan-border); }
+        .mode-tab-btn.active-punch { background: linear-gradient(120deg, #e7fbf0, #c6f6dc); color: var(--done-text); box-shadow: 0 1px 3px rgba(22,101,52,0.12); border: 1.5px solid var(--done-border); }
 
-        .plan-panel { background: #fffaf0; border: 1.5px dashed var(--plan-border); border-radius: 14px; padding: 12px; margin-bottom: 13px; }
+        .plan-panel { background: #fffdf0; border: 1.5px dashed var(--plan-border); border-radius: 14px; padding: 12px; margin-bottom: 13px; }
         .plan-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
         .btn-plan-chip { flex: 1; min-width: 54px; padding: 7px 4px; border-radius: 10px; border: 1.5px solid #e6c69c; background: #fff; color: var(--ink); font-size: 0.8rem; font-weight: 800; cursor: pointer; font-family: inherit; text-align: center; }
         .btn-plan-chip.selected { background: #f59e0b; border-color: #b45309; color: #fff; box-shadow: 0 2px 0 rgba(180,83,9,0.22); }
         .plan-stepper-row { display: flex; align-items: center; justify-content: center; gap: 12px; }
-        .btn-plan-step { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--orange-border); background: #fff; color: var(--orange); font-size: 1.15rem; font-weight: 900; cursor: pointer; line-height: 1; font-family: inherit; }
+        .btn-plan-step { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--orange-border); background: #fff; color: var(--orange-deep); font-size: 1.15rem; font-weight: 900; cursor: pointer; line-height: 1; font-family: inherit; }
         .btn-plan-step:hover { background: var(--orange-soft); }
         .plan-current-val { min-width: 112px; text-align: center; font-size: 1.05rem; font-weight: 900; color: var(--plan-text); }
 
-        .result-banner { border-radius: 12px; padding: 10px 13px; display: flex; align-items: center; justify-content: space-between; font-size: 0.86rem; font-weight: 800; margin-bottom: 13px; }
-        .result-banner.rb-plan { background: var(--plan-bg); border: 1.5px dashed var(--plan-border); color: var(--plan-text); }
-        .result-banner.rb-done { background: var(--done-bg); border: 1.5px solid var(--done-border); color: var(--done-text); }
-        .result-banner strong { font-size: 1.12rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+        .result-banner { border-radius: 12px; padding: 10px 13px; display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem; font-weight: 800; margin-bottom: 12px; gap: 8px; }
+        .result-banner.rb-off { background: var(--sky-soft); border: 1.5px dashed var(--sky-border); color: #0c4a6e; }
+        .result-banner.rb-done { background: linear-gradient(120deg, #e7fbf0, #c6f6dc); border: 1.5px solid var(--done-border); color: var(--done-text); }
+        .result-banner strong { font-size: 1.12rem; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
         .stepper-card { background: #fff; border: 1.5px solid #e6c69c; border-radius: 14px; padding: 8px 14px; display: grid; grid-template-columns: 1fr 18px 1fr; align-items: center; gap: 4px 6px; }
-        .step-arrow { background: transparent; border: none; color: var(--orange); font-size: 0.9rem; font-weight: 900; cursor: pointer; padding: 3px 0; border-radius: 6px; line-height: 1; }
+        .step-arrow { background: transparent; border: none; color: var(--orange-deep); font-size: 0.9rem; font-weight: 900; cursor: pointer; padding: 3px 0; border-radius: 6px; line-height: 1; }
         .step-arrow:hover { background: #ffedd5; }
-        .step-colon { text-align: center; font-size: 1.15rem; font-weight: 900; color: var(--orange); user-select: none; }
+        .step-colon { text-align: center; font-size: 1.15rem; font-weight: 900; color: var(--orange-deep); user-select: none; }
         .step-val-box { border: 1.5px solid #dfc5a4; border-radius: 10px; padding: 8px 4px; text-align: center; font-size: 1.15rem; font-weight: 900; color: var(--ink); background: #fffdf9; cursor: pointer; font-variant-numeric: tabular-nums; }
         .step-val-box.empty { color: #c4ab92; }
-        .step-val-box:hover { border-color: var(--orange); background: #fffaf0; box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.16); }
+        .step-val-box:hover { border-color: var(--orange); background: #fffaf0; box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.16); }
 
         .quick-time-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
         .btn-chip { background: #fff3dc; border: 1.5px dashed #e2a45c; color: #9a4a0c; border-radius: 999px; padding: 4px 10px; font-size: 0.76rem; font-weight: 800; cursor: pointer; font-family: inherit; }
@@ -442,27 +483,27 @@
         .btn-chip-clear { background: none; border: none; color: #b89f87; font-size: 0.75rem; font-weight: 800; cursor: pointer; padding: 2px 6px; border-radius: 6px; font-family: inherit; }
         .btn-chip-clear:hover { color: #dc2626; background: #fee2e2; }
 
-        .grid-picker-backdrop { position: fixed; inset: 0; background: rgba(74,53,37,0.28); z-index: 9500; display: none; align-items: center; justify-content: center; padding: 16px; }
+        .grid-picker-backdrop { position: fixed; inset: 0; background: rgba(71,50,34,0.28); z-index: 9500; display: none; align-items: center; justify-content: center; padding: 16px; }
         .grid-picker-backdrop.open { display: flex; }
-        .grid-picker-box { background: #fffdf7; border: 2px solid var(--ink); border-radius: 18px; width: 100%; max-width: 310px; padding: 14px 16px; box-shadow: 4px 5px 0 rgba(74,53,37,0.22); }
+        .grid-picker-box { background: #fffdf9; border: 2px solid var(--ink); border-radius: 18px; width: 100%; max-width: 310px; padding: 14px 16px; box-shadow: 4px 5px 0 rgba(71,50,34,0.22); }
         .grid-picker-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
         .grid-picker-title { font-size: 0.96rem; font-weight: 900; color: var(--ink); }
         .grid-picker-close { background: none; border: none; font-size: 1.25rem; font-weight: 900; color: var(--ink-muted); cursor: pointer; line-height: 1; padding: 2px 6px; border-radius: 6px; }
         .grid-picker-cells { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
         .grid-cell-btn { padding: 10px 0; border-radius: 10px; border: 1.5px solid #e6c69c; background: #fff; color: var(--ink); font-size: 0.96rem; font-weight: 800; cursor: pointer; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-        .grid-cell-btn.selected { background: var(--orange); border-color: #9a3412; color: #fff; }
+        .grid-cell-btn.selected { background: var(--orange-deep); border-color: #9a3412; color: #fff; }
 
         .modal-footer { padding: 12px 18px; background: #fff8eb; border-top: 2px dashed #edd1b0; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
         .btn-modal-clear { background: var(--leave-bg); color: var(--leave-text); border: 1.5px solid var(--leave-border); padding: 8px 13px; border-radius: 10px; font-weight: 800; font-size: 0.82rem; cursor: pointer; font-family: inherit; }
-        .btn-modal-save { background: var(--done-check); color: #fff; border: 2px solid #166534; padding: 9px 18px; border-radius: 11px; font-weight: 800; font-size: 0.9rem; cursor: pointer; font-family: inherit; box-shadow: 2px 2px 0 rgba(22,101,52,0.22); }
+        .btn-modal-save { background: var(--done-check); color: #fff; border: 2px solid #047857; padding: 9px 18px; border-radius: 11px; font-weight: 800; font-size: 0.9rem; cursor: pointer; font-family: inherit; box-shadow: 2px 2px 0 rgba(4,120,87,0.22); }
 
-        .time-popover { position: absolute; z-index: 99999; background: #fffdf7; border: 2px solid var(--ink); border-radius: 14px; box-shadow: 3px 4px 0 rgba(74,53,37,0.18); padding: 12px 16px; width: 240px; display: none; }
+        .time-popover { position: absolute; z-index: 99999; background: #fffdf9; border: 2px solid var(--ink); border-radius: 14px; box-shadow: 3px 4px 0 rgba(71,50,34,0.18); padding: 12px 16px; width: 240px; display: none; }
         .tp-spinner-view { display: grid; grid-template-columns: 1fr 20px 1fr; align-items: center; text-align: center; gap: 2px; }
-        .tp-arrow-btn { background: none; border: none; color: var(--orange); font-size: 1.1rem; font-weight: 900; cursor: pointer; padding: 6px 0; border-radius: 6px; }
+        .tp-arrow-btn { background: none; border: none; color: var(--orange-deep); font-size: 1.1rem; font-weight: 900; cursor: pointer; padding: 6px 0; border-radius: 6px; }
         .tp-big-num { font-size: 1.3rem; font-weight: 800; color: var(--ink); padding: 6px 0; border-radius: 8px; cursor: pointer; }
         .tp-grid-view { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
         .tp-grid-item { text-align: center; padding: 6px 0; font-size: 0.88rem; font-weight: 700; border-radius: 6px; cursor: pointer; }
-        .tp-grid-item.selected { background: var(--orange); color: #fff; }
+        .tp-grid-item.selected { background: var(--orange-deep); color: #fff; }
         .tp-clear-btn { margin-top: 8px; width: 100%; padding: 5px; border: 1.5px solid var(--card-border); border-radius: 8px; background: #fff8eb; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
 
         /* 專屬 A4 橫向列印樣式 */
@@ -480,8 +521,8 @@
 
             .print-header {
                 display: flex !important; align-items: center; justify-content: space-between;
-                padding-bottom: 6px; margin-bottom: 8px; border-bottom: 2px solid #4a3525;
-                font-weight: 900; color: #4a3525;
+                padding-bottom: 6px; margin-bottom: 8px; border-bottom: 2px solid #473222;
+                font-weight: 900; color: #473222;
             }
             .print-header-title { font-size: 16px; }
             .print-header-stats { font-size: 12px; }
@@ -514,18 +555,45 @@
 <body class="cal-mode-on">
 
 <header class="app-header">
+    <!-- 手繪裝飾小插圖（雲朵、太陽、咖啡、星星） -->
+    <div class="header-doodle-layer" aria-hidden="true">
+        <svg class="hdr-doodle d1" width="38" height="24" viewBox="0 0 38 24" fill="none">
+            <path d="M9 19H29C32.5 19 35 16.6 35 13.5C35 10.7 32.8 8.4 30 8.1C29.1 4.6 25.9 2 22 2C18.5 2 15.5 4.2 14.3 7.3C10.9 7.6 8.3 10.2 8.3 13.5" fill="#fffdf9" stroke="#473222" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M9 19C6.2 19 4 17.2 4 14.8C4 12.6 5.9 10.9 8.4 10.8" fill="#fffdf9" stroke="#473222" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <svg class="hdr-doodle d2" width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L13.8 8.2L20 10L13.8 11.8L12 18L10.2 11.8L4 10L10.2 8.2L12 2Z" fill="#fde047" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+        <svg class="hdr-doodle d3" width="30" height="28" viewBox="0 0 30 28" fill="none">
+            <rect x="6" y="10" width="14" height="12" rx="3" fill="#fffdf7" stroke="#473222" stroke-width="1.7"/>
+            <path d="M20 12H23C24.7 12 26 13.3 26 15C26 16.7 24.7 18 23 18H20" stroke="#473222" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M10 6C10 4 11.5 4 11.5 2M15 6C15 4 16.5 4 16.5 2" stroke="#ea580c" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <svg class="hdr-doodle d4" width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="6" fill="#fde047" stroke="#c2410c" stroke-width="1.6"/>
+            <path d="M14 4V6.5M14 21.5V24M4 14H6.5M21.5 14H24M7 7L8.8 8.8M19.2 19.2L21 21M21 7L19.2 8.8M8.8 19.2L7 21" stroke="#ea580c" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+    </div>
+
     <div class="app-header-inner">
         <div class="brand-group">
             <div class="brand-badge" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
-                    <circle cx="14" cy="15" r="10" fill="#fde68a" stroke="#4a3525" stroke-width="2.2" stroke-linecap="round"/>
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <circle cx="14" cy="15" r="9.5" fill="#fde68a" stroke="#473222" stroke-width="2.2" stroke-linecap="round"/>
                     <path d="M14 9.5V15L18 17.2" stroke="#ea580c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M10.5 3.5H17.5" stroke="#4a3525" stroke-width="2.2" stroke-linecap="round"/>
-                    <path d="M5.5 6.8L3.8 8.5M22.5 6.8L24.2 8.5" stroke="#4a3525" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M10.5 3.5H17.5" stroke="#473222" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M5.5 6.8L3.8 8.5M22.5 6.8L24.2 8.5" stroke="#473222" stroke-width="2.2" stroke-linecap="round"/>
+                    <circle cx="21" cy="21" r="4.5" fill="#10b981" stroke="#fffdf7" stroke-width="1.5"/>
+                    <path d="M19 21L20.4 22.4L23.2 19.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
             </div>
             <div>
-                <h1 class="brand-title">加班系統</h1>
+                <div class="brand-title-row">
+                    <h1 class="brand-title">加班系統</h1>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 2L14 9L21 11L14 13L12 20L10 13L3 11L10 9L12 2Z" fill="#f472b6" stroke="#9d174d" stroke-width="1.5" stroke-linejoin="round"/>
+                    </svg>
+                </div>
                 <div class="sync-line">
                     <span class="sync-dot syncing" id="syncDot"></span>
                     <span id="syncStatusText">正在連線雲端資料庫...</span>
@@ -576,11 +644,23 @@
 
         <div class="stats-bar">
             <div class="kpi-card kpi-done">
-                <span class="kpi-label">✓ 已加班</span>
+                <span class="kpi-label">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" fill="#10b981" stroke="#065f46" stroke-width="1.8"/>
+                        <path d="M8 12.2L10.8 15L16.2 9.2" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    已加班
+                </span>
                 <span class="kpi-val" id="actualTotal">0時</span>
             </div>
             <div class="kpi-card kpi-rem">
-                <span class="kpi-label">剩餘時數</span>
+                <span class="kpi-label">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M6 4H18M6 20H18M8 4C8 8.5 12 10 12 12C12 14 8 15.5 8 20M16 4C16 8.5 12 10 12 12C12 14 16 15.5 16 20" stroke="#c2410c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M9.5 18.5H14.5L12 15.5L9.5 18.5Z" fill="#f97316"/>
+                    </svg>
+                    剩餘時數
+                </span>
                 <span class="kpi-val" id="remainingTotal">0時</span>
             </div>
         </div>
@@ -658,11 +738,18 @@
     <section class="memo-section">
         <div class="memo-head">
             <h2 class="memo-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M4 17L16 5L19 8L7 20H4V17Z" fill="#fde68a" stroke="#4a3525" stroke-width="2" stroke-linejoin="round"/>
-                    <path d="M13.5 7.5L16.5 10.5" stroke="#4a3525" stroke-width="2"/>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M4 17L16 5L19 8L7 20H4V17Z" fill="#fde047" stroke="#473222" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M13.5 7.5L16.5 10.5" stroke="#473222" stroke-width="2"/>
                 </svg>
                 本月記事板 / 備註
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="8" r="3" fill="#f472b6"/>
+                    <circle cx="8" cy="12" r="3" fill="#f472b6"/>
+                    <circle cx="16" cy="12" r="3" fill="#f472b6"/>
+                    <circle cx="12" cy="16" r="3" fill="#f472b6"/>
+                    <circle cx="12" cy="12" r="3" fill="#fde047"/>
+                </svg>
             </h2>
             <div style="display:flex;align-items:center;gap:10px;">
                 <span class="memo-hint">按 Enter 可新增下一行</span>
@@ -766,34 +853,17 @@
 
             <div id="modalModeSection">
                 <div class="mode-switch-wrap">
-                    <button type="button" class="mode-tab-btn" id="mTabPlan" onclick="setModalMode('plan')">事前規劃</button>
                     <button type="button" class="mode-tab-btn" id="mTabPunch" onclick="setModalMode('punch')">實際打卡</button>
+                    <button type="button" class="mode-tab-btn" id="mTabPlan" onclick="setModalMode('plan')">事前規劃</button>
                 </div>
 
-                <div id="modalPlanPane">
-                    <div class="plan-panel" id="modalPlanControls">
-                        <span class="modal-field-label" style="margin-bottom:8px;">今日預計加班（不影響已完成狀態）</span>
-                        <div class="plan-chip-row">
-                            <button type="button" class="btn-plan-chip" data-plan-val="auto" onclick="setModalPlannedMins(null)">自動</button>
-                            <button type="button" class="btn-plan-chip" data-plan-val="30" onclick="setModalPlannedMins(30)">0.5時</button>
-                            <button type="button" class="btn-plan-chip" data-plan-val="60" onclick="setModalPlannedMins(60)">1時</button>
-                            <button type="button" class="btn-plan-chip" data-plan-val="90" onclick="setModalPlannedMins(90)">1.5時</button>
-                            <button type="button" class="btn-plan-chip" data-plan-val="120" onclick="setModalPlannedMins(120)">2時</button>
-                        </div>
-                        <div class="plan-stepper-row">
-                            <button type="button" class="btn-plan-step" onclick="stepModalPlanned(-30)" aria-label="減少三十分鐘">−</button>
-                            <span class="plan-current-val" id="mPlanValLabel">自動分配</span>
-                            <button type="button" class="btn-plan-step" onclick="stepModalPlanned(30)" aria-label="增加三十分鐘">＋</button>
-                        </div>
-                    </div>
-
-                    <div class="result-banner rb-plan" id="mPlanOffBanner">
-                        <span id="mPlanOffLabel">預計可下班時間</span>
+                <!-- 實際打卡（預設）：含「今日應下班時間」 -->
+                <div id="modalPunchPane">
+                    <div class="result-banner rb-off" id="mPlanOffBanner">
+                        <span id="mPlanOffLabel">今日應下班時間</span>
                         <strong id="mPlanOffVal">--:--</strong>
                     </div>
-                </div>
 
-                <div id="modalPunchPane" style="display:none;">
                     <div class="modal-field">
                         <div class="modal-field-head">
                             <span class="modal-field-label">實際下班時間</span>
@@ -821,6 +891,25 @@
                     <div class="result-banner rb-done" id="mPunchResultBanner">
                         <span>系統自動結算加班</span>
                         <strong id="mPunchOtVal">0時</strong>
+                    </div>
+                </div>
+
+                <!-- 事前規劃 -->
+                <div id="modalPlanPane" style="display:none;">
+                    <div class="plan-panel" id="modalPlanControls">
+                        <span class="modal-field-label" style="margin-bottom:8px;">今日預計加班（不影響已完成狀態）</span>
+                        <div class="plan-chip-row">
+                            <button type="button" class="btn-plan-chip" data-plan-val="auto" onclick="setModalPlannedMins(null)">自動</button>
+                            <button type="button" class="btn-plan-chip" data-plan-val="30" onclick="setModalPlannedMins(30)">0.5時</button>
+                            <button type="button" class="btn-plan-chip" data-plan-val="60" onclick="setModalPlannedMins(60)">1時</button>
+                            <button type="button" class="btn-plan-chip" data-plan-val="90" onclick="setModalPlannedMins(90)">1.5時</button>
+                            <button type="button" class="btn-plan-chip" data-plan-val="120" onclick="setModalPlannedMins(120)">2時</button>
+                        </div>
+                        <div class="plan-stepper-row">
+                            <button type="button" class="btn-plan-step" onclick="stepModalPlanned(-30)" aria-label="減少三十分鐘">−</button>
+                            <span class="plan-current-val" id="mPlanValLabel">自動分配</span>
+                            <button type="button" class="btn-plan-step" onclick="stepModalPlanned(30)" aria-label="增加三十分鐘">＋</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -890,9 +979,18 @@
         '2027-12-31': '元旦補假'
     };
 
-    function getHolidayName(dateStr) {
-        return HOLIDAYS_TW[dateStr] || '';
-    }
+    const DOODLE_CHILL_SVG = `<svg width="34" height="28" viewBox="0 0 34 28" fill="none" aria-hidden="true" style="margin-bottom:4px;">
+        <rect x="6" y="10" width="16" height="12" rx="4" fill="#fef3c7" stroke="#8a6950" stroke-width="1.8"/>
+        <path d="M22 12H25.5C27.4 12 29 13.6 29 15.5C29 17.4 27.4 19 25.5 19H22" stroke="#8a6950" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M11 6C11 4.2 12.6 4.2 12.6 2.4M16.5 6C16.5 4.2 18.1 4.2 18.1 2.4" stroke="#f97316" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>`;
+
+    const DOODLE_HOLIDAY_SVG = `<svg width="34" height="28" viewBox="0 0 34 28" fill="none" aria-hidden="true" style="margin-bottom:4px;">
+        <circle cx="17" cy="14" r="7" fill="#fbcfe8" stroke="#be185d" stroke-width="1.7"/>
+        <path d="M17 3V6M17 22V25M6 14H9M25 14H28M9.5 6.5L11.5 8.5M22.5 19.5L24.5 21.5M24.5 6.5L22.5 8.5M11.5 19.5L9.5 21.5" stroke="#f472b6" stroke-width="1.7" stroke-linecap="round"/>
+    </svg>`;
+
+    function getHolidayName(dateStr) { return HOLIDAYS_TW[dateStr] || ''; }
 
     function isOffDateStr(dateStr) {
         const dObj = new Date(dateStr + 'T00:00:00');
@@ -904,7 +1002,6 @@
     const AUTO_BACKUP_KEY = 'overtime_auto_backups_v1';
     const MAX_AUTO_BACKUPS = 10;
 
-    // 週末與國定假日的應上班時數皆為 0，加班時數直接依實際工時全數計算
     function calcBaseShiftMins(isOffDay, isLeave, leaveHoursVal) {
         if (isOffDay) return 0;
         if (isLeave && leaveHoursVal === 'all') return 0;
@@ -923,7 +1020,7 @@
 
     let modalEditingDate = null;
     let modalType = 'work';
-    let modalMode = 'plan';
+    let modalMode = 'punch'; // 預設為實際打卡
     let modalPunchIn = '';
     let modalPunchOut = '';
     let modalManualPlannedMins = null;
@@ -934,7 +1031,7 @@
         const data = {};
         for (let i = 0; i < localStorage.length; i++) {
             const k = localStorage.key(i);
-            if (k && (k.startsWith('overtime_data_') || k === 'last_selected_month')) {
+            if (k && k.startsWith('overtime_data_')) {
                 data[k] = localStorage.getItem(k);
             }
         }
@@ -1053,12 +1150,9 @@
                     localStorage.setItem(k, JSON.stringify(obj));
                     monthsToPush[k.replace('overtime_data_', '')] = obj;
                 } catch (_) { localStorage.setItem(k, found.data[k]); }
-            } else if (k === 'last_selected_month') {
-                localStorage.setItem(k, found.data[k]);
             }
         });
         hasUserEditedThisSession = true;
-        initYearMonth();
         generateCalendar(false);
         setSyncStatus('syncing', '正在同步還原的紀錄...');
         for (const [ym, dataObj] of Object.entries(monthsToPush)) {
@@ -1096,7 +1190,7 @@
         const actual = document.getElementById('actualTotal').innerText;
         const rem = document.getElementById('remainingTotal').innerText;
         document.getElementById('printTitleText').innerText = `加班系統 — ${y}年 ${Number(m)}月`;
-        document.getElementById('printStatsText').innerText = `✓ 已加班：${actual}　｜　剩餘時數：${rem}`;
+        document.getElementById('printStatsText').innerText = `✓ 已加班：${actual} ｜ 剩餘時數：${rem}`;
         window.print();
     };
 
@@ -1263,29 +1357,27 @@
                 let count = 0;
                 const monthsToPush = {};
                 Object.keys(imported).forEach(k => {
-                    if (k.startsWith('overtime_') || k === 'last_selected_month') {
-                        if (k.startsWith('overtime_data_')) {
-                            try {
-                                const obj = JSON.parse(imported[k]);
-                                if (obj && obj.days) {
-                                    Object.keys(obj.days).forEach(dStr => {
-                                        if (isOffDateStr(dStr) && obj.days[dStr].isLeave) {
-                                            obj.days[dStr].isLeave = false;
-                                            obj.days[dStr].leaveHours = 'all';
-                                        }
-                                    });
-                                }
-                                obj.updatedAt = Date.now();
-                                localStorage.setItem(k, JSON.stringify(obj));
-                                monthsToPush[k.replace('overtime_data_', '')] = obj;
-                            } catch (_) { localStorage.setItem(k, imported[k]); }
-                        } else { localStorage.setItem(k, imported[k]); }
+                    if (k.startsWith('overtime_data_')) {
+                        try {
+                            const obj = JSON.parse(imported[k]);
+                            if (obj && obj.days) {
+                                Object.keys(obj.days).forEach(dStr => {
+                                    if (isOffDateStr(dStr) && obj.days[dStr].isLeave) {
+                                        obj.days[dStr].isLeave = false;
+                                        obj.days[dStr].leaveHours = 'all';
+                                    }
+                                });
+                            }
+                            obj.updatedAt = Date.now();
+                            localStorage.setItem(k, JSON.stringify(obj));
+                            monthsToPush[k.replace('overtime_data_', '')] = obj;
+                        } catch (_) { localStorage.setItem(k, imported[k]); }
                         count++;
                     }
                 });
                 if (count === 0) { alert('檔案中沒有找到可匯入的加班資料！'); return; }
                 hasUserEditedThisSession = true;
-                initYearMonth(); generateCalendar(false);
+                generateCalendar(false);
                 setSyncStatus('syncing', '正在同步匯入的紀錄...');
                 for (const [ym, dataObj] of Object.entries(monthsToPush)) {
                     await set(ref(db, `months/${ym}`), dataObj);
@@ -1306,11 +1398,11 @@
         return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     }
 
+    // 每次重新整理都跳回「目前的月份」
     function initYearMonth() {
-        const saved = localStorage.getItem('last_selected_month');
-        if (saved) document.getElementById('yearMonth').value = saved;
-        else { const t = new Date(); document.getElementById('yearMonth').value = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}`; }
-        ensureSelectedMobileDate();
+        const t = new Date();
+        document.getElementById('yearMonth').value = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}`;
+        selectedMobileDate = getLocalTodayStr();
     }
 
     function ensureSelectedMobileDate() {
@@ -1338,7 +1430,6 @@
         closeTimePopover(); closeDayModal();
         hasUserEditedThisSession = false;
         const ym = document.getElementById('yearMonth').value;
-        if (ym) localStorage.setItem('last_selected_month', ym);
         ensureSelectedMobileDate();
         generateCalendar(false);
         connectMonthRealtime(ym, true);
@@ -1600,7 +1691,6 @@
                 || (parseInt(existing.hours, 10) || 0) > 0 || (parseInt(existing.mins, 10) || 0) > 0
                 || (existing.manualPlannedMins !== undefined && existing.manualPlannedMins !== null && existing.manualPlannedMins !== '');
 
-            // 週末與國定假日預設不自動安排加班；舊資料殘留的 isWork: true 也自動清除
             let isWork;
             if (isOffDay) {
                 isWork = hasManualOtOrPunch ? Boolean(existing.isWork) : false;
@@ -1609,7 +1699,6 @@
                 isWork = existing.isWork !== undefined ? existing.isWork : true;
             }
 
-            // 只要是國定假日或週六日，自動刪除休假標記
             let isLeave = Boolean(existing.isLeave);
             let leaveHoursVal = existing.leaveHours || 'all';
             if (isOffDay && isLeave) {
@@ -1831,15 +1920,15 @@
         } else if (!isNoOt && isWork && plannedMins > 0) {
             bodyHtml = `<div class="md-body-card d-plan" onclick="openDayModal('${selectedMobileDate}')"><div class="md-top-row"><span class="md-time">${punchIn ? `${punchIn} – ${offText || '--:--'}` : '尚未打卡'}</span><span class="md-pill">${isPinned ? '📌 手動預計' : '預計規劃'}</span></div><div class="md-main">預計 ${formatCompactMins(plannedMins)}</div>${note ? `<div class="md-note">${escapeHtml(note)}</div>` : ''}</div>`;
         } else if (holName) {
-            bodyHtml = `<div class="md-body-card d-hol" onclick="openDayModal('${selectedMobileDate}')"><div>${note ? escapeHtml(note) : `${escapeHtml(holName)}（國定放假日），如需加班請點此登記`}</div></div>`;
+            bodyHtml = `<div class="md-body-card d-hol" onclick="openDayModal('${selectedMobileDate}')">${DOODLE_HOLIDAY_SVG}<div>${note ? escapeHtml(note) : `${escapeHtml(holName)}（國定放假日），如需加班請點此登記`}</div></div>`;
         } else {
-            bodyHtml = `<div class="md-body-card d-blank" onclick="openDayModal('${selectedMobileDate}')"><div>${note ? escapeHtml(note) : '這天沒有加班紀錄，點此新增'}</div></div>`;
+            bodyHtml = `<div class="md-body-card d-blank" onclick="openDayModal('${selectedMobileDate}')">${DOODLE_CHILL_SVG}<div>${note ? escapeHtml(note) : '這天沒有加班紀錄，點此新增'}</div></div>`;
         }
 
         container.innerHTML = `<div class="md-head"><div class="md-date-wrap"><span class="md-date">📅 ${dateTitle}</span>${holPill}</div><button type="button" class="md-edit-btn" onclick="openDayModal('${selectedMobileDate}')">編輯</button></div>${bodyHtml}`;
     }
 
-    /* ======= 彈窗：事前規劃 / 實際打卡 二選一 ======= */
+    /* ======= 彈窗：預設「實際打卡」（含今日應下班時間） / 事前規劃 ======= */
     function renderModalTimeBoxes() {
         const setBox = (id, val) => {
             const el = document.getElementById(id);
@@ -1907,10 +1996,10 @@
         document.getElementById('modalInWrap').style.display = isFullLeave ? 'none' : 'block';
         document.getElementById('modalModeSection').style.display = isFullLeave ? 'none' : 'block';
 
-        document.getElementById('mTabPlan').className = 'mode-tab-btn' + (modalMode === 'plan' ? ' active-plan' : '');
         document.getElementById('mTabPunch').className = 'mode-tab-btn' + (modalMode === 'punch' ? ' active-punch' : '');
-        document.getElementById('modalPlanPane').style.display = modalMode === 'plan' ? 'block' : 'none';
+        document.getElementById('mTabPlan').className = 'mode-tab-btn' + (modalMode === 'plan' ? ' active-plan' : '');
         document.getElementById('modalPunchPane').style.display = modalMode === 'punch' ? 'block' : 'none';
+        document.getElementById('modalPlanPane').style.display = modalMode === 'plan' ? 'block' : 'none';
 
         const showPlanControls = (modalType === 'work');
         document.getElementById('modalPlanControls').style.display = showPlanControls ? 'block' : 'none';
@@ -1924,16 +2013,17 @@
             document.getElementById('mPlanValLabel').innerText = modalManualPlannedMins === null ? '自動分配' : formatCompactMins(modalManualPlannedMins);
         }
 
+        // 實際打卡區塊內「今日應下班時間」
         const offBannerLabel = document.getElementById('mPlanOffLabel');
         const offBannerVal = document.getElementById('mPlanOffVal');
         if (!tr || !modalPunchIn) {
-            offBannerLabel.innerText = '填入上班時間即可計算';
+            offBannerLabel.innerText = '填入上班時間即可計算應下班';
             offBannerVal.innerText = '--:--';
         } else {
             const base = calcBaseShiftMins(isOffDay, modalType === 'leave', leaveH);
             const extra = (modalType === 'work') ? getEffectiveModalPlanMins() : 0;
             const [ih, im] = modalPunchIn.split(':').map(Number);
-            offBannerLabel.innerText = extra > 0 ? `今日可下班（含預計 ${formatCompactMins(extra)}）` : '今日應下班時間';
+            offBannerLabel.innerText = extra > 0 ? `今日應下班（含預計 ${formatCompactMins(extra)}）` : '今日應下班時間';
             offBannerVal.innerText = formatMinutesToClock(ih * 60 + im + base + extra);
         }
 
@@ -1942,7 +2032,7 @@
         renderModalTimeBoxes();
     }
 
-    window.setModalMode = function(mode) { modalMode = mode === 'punch' ? 'punch' : 'plan'; refreshModalUI(); };
+    window.setModalMode = function(mode) { modalMode = mode === 'plan' ? 'plan' : 'punch'; refreshModalUI(); };
     window.setModalPlannedMins = function(val) { modalManualPlannedMins = val; refreshModalUI(); };
     window.stepModalPlanned = function(delta) {
         let base = modalManualPlannedMins !== null ? modalManualPlannedMins : getEffectiveModalPlanMins();
@@ -2040,8 +2130,8 @@
         const mp = tr.dataset.manualPlannedMins;
         modalManualPlannedMins = (mp !== undefined && mp !== '') ? parseInt(mp, 10) : null;
         document.getElementById('mNote').value = tr.querySelector('.input-note').value || '';
-        const existingOt = (parseInt(tr.querySelector('.input-hours').value) || 0) * 60 + (parseInt(tr.querySelector('.input-mins').value) || 0);
-        modalMode = (modalPunchOut || existingOt > 0) ? 'punch' : 'plan';
+        // 預設停在「實際打卡」
+        modalMode = 'punch';
         refreshModalUI();
         document.getElementById('dayEditModal').classList.add('open');
     };
